@@ -1,0 +1,18 @@
+
+{% extends "base.html" %}
+{% block title %}Calendar — PHYTON{% endblock %}
+{% block content %}
+<section class="page-container">
+    <div class="page-heading"><div><span class="section-label">PLANNING</span><h1>Calendar</h1><p>Review your campaign schedule.</p></div></div>
+    <div class="content-card">
+        <h2>Campaign Schedule</h2>
+        {% if campaigns %}
+        <div class="table-responsive"><table><thead><tr><th>Campaign</th><th>Client</th><th>Start</th><th>End</th></tr></thead><tbody>
+        {% for campaign in campaigns %}
+        <tr><td>{{ campaign.name }}</td><td>{{ campaign.client }}</td><td>{{ campaign.start_date|default:"—" }}</td><td>{{ campaign.end_date|default:"—" }}</td></tr>
+        {% endfor %}
+        </tbody></table></div>
+        {% else %}<p class="empty-state">No scheduled campaigns yet.</p>{% endif %}
+    </div>
+</section>
+{% endblock %}

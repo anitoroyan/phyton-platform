@@ -1,0 +1,6 @@
+{% extends "base.html" %}
+{% block title %}Clients — PHYTON{% endblock %}
+{% block content %}
+<section class="page-container"><div class="page-heading"><div><span class="section-label">WORKSPACE</span><h1>Clients</h1><p>Manage your customer relationships.</p></div><a href="{% url 'client_create' %}" class="btn btn-primary">+ Add Client</a></div>
+<div class="content-card">{% if clients %}<div class="table-responsive"><table><thead><tr><th>Name</th><th>Email</th><th>Phone</th><th>Actions</th></tr></thead><tbody>{% for client in clients %}<tr><td><a href="{% url 'client_detail' client.id %}">{{ client.name }}</a></td><td>{{ client.email|default:"—" }}</td><td>{{ client.phone|default:"—" }}</td><td><a href="{% url 'client_edit' client.id %}">Edit</a><form method="post" action="{% url 'client_delete' client.id %}" style="display:inline">{% csrf_token %}<button type="submit" class="text-button">Delete</button></form></td></tr>{% endfor %}</tbody></table></div>{% else %}<p class="empty-state">No clients found. Add your first client.</p>{% endif %}</div></section>
+{% endblock %}

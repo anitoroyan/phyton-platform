@@ -100,7 +100,7 @@ def logout_view(request):
 
 @login_required
 def dashboard(request):
-    if request.user.is_superuser:
+    if request.user.is_superuser or getattr(getattr(request.user, "profile", None), "role", "") == "admin":
         return redirect("admin_dashboard")
 
     clients = Client.objects.filter(owner=request.user)

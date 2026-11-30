@@ -1,0 +1,5 @@
+{% extends "base.html" %}
+{% block title %}Campaigns — PHYTON{% endblock %}
+{% block content %}
+<section class="page-container"><div class="page-heading"><div><span class="section-label">MARKETING</span><h1>Campaigns</h1><p>Organize and monitor your campaigns.</p></div><a href="{% url 'campaign_create' %}" class="btn btn-primary">+ New Campaign</a></div><div class="content-card">{% if campaigns %}<div class="table-responsive"><table><thead><tr><th>Name</th><th>Client</th><th>Status</th><th>Actions</th></tr></thead><tbody>{% for campaign in campaigns %}<tr><td><a href="{% url 'campaign_detail' campaign.id %}">{{ campaign.name }}</a></td><td>{{ campaign.client.name }}</td><td><span class="status-tag">{{ campaign.get_status_display }}</span></td><td><a href="{% url 'campaign_edit' campaign.id %}">Edit</a><form method="post" action="{% url 'campaign_delete' campaign.id %}" style="display:inline">{% csrf_token %}<button type="submit" class="text-button">Delete</button></form></td></tr>{% endfor %}</tbody></table></div>{% else %}<p class="empty-state">No campaigns created yet.</p>{% endif %}</div></section>
+{% endblock %}

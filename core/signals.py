@@ -23,35 +23,18 @@ def save_user_profile(sender, instance, **kwargs):
         instance.profile.save()
 
 
-@receiver(post_save, sender=Profile)
-def ensure_default_plans(sender, instance, created, **kwargs):
-    if created:
-        defaults = [
-            {
-                "code": "START",
-                "name": "START",
-                "price": 9900,
-                "account_limit": 3,
-                "team_management": False,
-            },
-            {
-                "code": "PRO",
-                "name": "PRO",
-                "price": 19900,
-                "account_limit": 10,
-                "team_management": False,
-            },
-            {
-                "code": "AGENCY",
-                "name": "AGENCY",
-                "price": 39900,
-                "account_limit": 30,
-                "team_management": True,
-            },
-        ]
 
-        for plan in defaults:
-            SubscriptionPlan.objects.get_or_create(
-                code=plan["code"],
-                defaults=plan
-            )
+from django.db.models.signals import post_migrate
+
+
+@receiver(post_migrate)
+def create_default_subscription_plans(sender, **kwargs):
+    if sender.name != "core":
+        return
+    defaults = [
+        {"code": "START", "name": "START", "price": 9900, "account_limit": 3, "team_management": False, "description": "For individual specialists"},
+        {"code": "PRO", "name": "PRO", "price": 19900, "account_limit": 10, "team_management": False, "description": "For professional specialists"},
+        {"code": "AGENCY", "name": "AGENCY", "price": 39900, "account_limit": 30, "team_management": True, "description": "For growing agencies"},
+    ]
+    for plan in defaults:
+        SubscriptionPlan.objects.get_or_create(code=plan["code"], defaults=plan)

@@ -1,0 +1,19 @@
+
+{% extends "base.html" %}
+{% block title %}Admin Dashboard — PHYTON{% endblock %}
+{% block content %}
+<section class="page-container">
+    <div class="page-heading"><div><span class="section-label">ADMINISTRATION</span><h1>Admin Dashboard</h1><p>Platform overview.</p></div></div>
+    <div class="stats-grid">
+        <div class="stat-card"><span>Total Users</span><strong>{{ total_users|default:"0" }}</strong></div>
+        <div class="stat-card"><span>Total Clients</span><strong>{{ total_social_accounts|default:"0" }}</strong></div>
+        <div class="stat-card"><span>Total Campaigns</span><strong>{{ total_campaigns|default:"0" }}</strong></div>
+    </div>
+    <div class="content-card">
+        <h2>Administration</h2>
+        <p><a href="/platform-admin/users/">Manage Users →</a></p>
+        <p><a href="/platform-admin/plans/">Manage Plans →</a></p>
+        <p><a href="/admin/">Django Admin →</a></p>
+    </div>
+</section>
+{% endblock %}

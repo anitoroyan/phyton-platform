@@ -1,0 +1,42 @@
+
+{% extends "base.html" %}
+{% block title %}Dashboard — PHYTON{% endblock %}
+{% block content %}
+<section class="dashboard-layout">
+    <aside class="dashboard-sidebar">
+        <a href="/dashboard/" class="sidebar-link active">▦ Overview</a>
+        <a href="/clients/" class="sidebar-link">♙ Clients</a>
+        <a href="/campaigns/" class="sidebar-link">◈ Campaigns</a>
+        <a href="/social-accounts/" class="sidebar-link">◎ Social Accounts</a>
+        <a href="/analytics/" class="sidebar-link">▤ Analytics</a>
+        <a href="/calendar/" class="sidebar-link">◷ Calendar</a>
+        <a href="/reports/" class="sidebar-link">▧ Reports</a>
+        <a href="/team/" class="sidebar-link">♧ Team</a>
+        <a href="/billing/" class="sidebar-link">◇ Billing</a>
+        <a href="/notifications/" class="sidebar-link">♢ Notifications</a>
+        <a href="/settings/" class="sidebar-link">⚙ Settings</a>
+    </aside>
+    <div class="dashboard-main">
+        <div class="page-heading">
+            <div><span class="section-label">WORKSPACE</span><h1>Dashboard</h1><p>Welcome to your PHYTON workspace.</p></div>
+            <a href="/campaigns/add/" class="btn btn-primary">+ New Campaign</a>
+        </div>
+        <div class="stats-grid">
+            <div class="stat-card"><span>Total Clients</span><strong>{{ clients_count|default:"0" }}</strong><small>Your clients</small></div>
+            <div class="stat-card"><span>Campaigns</span><strong>{{ campaigns_count|default:"0" }}</strong><small>Your campaigns</small></div>
+            <div class="stat-card"><span>Social Accounts</span><strong>{{ social_accounts_count|default:"0" }}</strong><small>Connected records</small></div>
+            <div class="stat-card"><span>Active Campaigns</span><strong>{{ active_campaigns_count|default:"0" }}</strong><small>Currently active</small></div>
+        </div>
+        <div class="content-card">
+            <div class="card-heading"><h2>Recent Campaigns</h2><a href="/campaigns/">View all →</a></div>
+            {% if campaigns %}
+            <div class="table-responsive"><table><thead><tr><th>Campaign</th><th>Client</th><th>Status</th></tr></thead><tbody>
+            {% for campaign in campaigns %}
+            <tr><td>{{ campaign.name }}</td><td>{{ campaign.client }}</td><td><span class="status-tag">{{ campaign.status }}</span></td></tr>
+            {% endfor %}
+            </tbody></table></div>
+            {% else %}<p class="empty-state">No campaigns yet. Create your first campaign to get started.</p>{% endif %}
+        </div>
+    </div>
+</section>
+{% endblock %}

@@ -1,0 +1,25 @@
+
+{% extends "base.html" %}
+{% block title %}Clients — PHYTON{% endblock %}
+{% block content %}
+<section class="dashboard-layout">
+    <aside class="dashboard-sidebar">
+        <a href="/dashboard/" class="sidebar-link">▦ Overview</a>
+        <a href="/clients/" class="sidebar-link active">♙ Clients</a>
+        <a href="/campaigns/" class="sidebar-link">◈ Campaigns</a>
+        <a href="/social-accounts/" class="sidebar-link">◎ Social Accounts</a>
+    </aside>
+    <div class="dashboard-main">
+        <div class="page-heading"><div><span class="section-label">WORKSPACE</span><h1>Clients</h1><p>Manage your customer relationships.</p></div><a href="/clients/add/" class="btn btn-primary">+ Add Client</a></div>
+        <div class="content-card">
+            {% if clients %}
+            <div class="table-responsive"><table><thead><tr><th>Name</th><th>Email</th><th>Phone</th><th>Actions</th></tr></thead><tbody>
+            {% for client in clients %}
+            <tr><td>{{ client.name }}</td><td>{{ client.email|default:"—" }}</td><td>{{ client.phone|default:"—" }}</td><td><a href="/clients/{{ client.id }}/edit/">Edit</a> · <a href="/clients/{{ client.id }}/delete/">Delete</a></td></tr>
+            {% endfor %}
+            </tbody></table></div>
+            {% else %}<p class="empty-state">No clients found. Add your first client.</p>{% endif %}
+        </div>
+    </div>
+</section>
+{% endblock %}

@@ -1,0 +1,14 @@
+
+{% extends "base.html" %}
+{% block title %}Reports — PHYTON{% endblock %}
+{% block content %}
+<section class="page-container">
+    <div class="page-heading"><div><span class="section-label">INSIGHTS</span><h1>Reports</h1><p>Review your workspace activity.</p></div></div>
+    <div class="stats-grid">
+        <div class="stat-card"><span>Clients</span><strong>{{ clients_count|default:"0" }}</strong></div>
+        <div class="stat-card"><span>Campaigns</span><strong>{{ campaigns_count|default:"0" }}</strong></div>
+        <div class="stat-card"><span>Active Campaigns</span><strong>{{ active_campaigns_count|default:"0" }}</strong></div>
+    </div>
+    <div class="content-card"><p>These are basic workspace summaries. Advanced exportable reports can be added in a later development phase.</p></div>
+</section>
+{% endblock %}

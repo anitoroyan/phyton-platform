@@ -411,3 +411,340 @@ def social_account_delete(request, account_id):
     messages.success(request, "Social account removed.")
 
     return redirect("social_accounts")
+
+@login_required
+def packages_view(request):
+    plans = SubscriptionPlan.objects.filter(
+        active=True
+    ).order_by("price")
+
+    return render(
+        request,
+        "core/packages.html",
+        {"plans": plans}
+    )
+
+
+@login_required
+@require_POST
+def subscribe_view(request, plan_code):
+    plan = get_object_or_404(
+        SubscriptionPlan,
+        code=plan_code,
+        active=True
+    )
+
+    profile = request.user.profile
+
+    account_count = SocialAccount.objects.filter(
+        owner=request.user
+    ).count()
+
+    if account_count > plan.account_limit:
+        messages.error(
+            request,
+            f"Your account count exceeds the {plan.name} plan limit."
+        )
+        return redirect("packages")
+
+    invoice = create_subscription_invoice(
+        request.user,
+        plan.code
+    )
+
+    messages.info(
+        request,
+        "Invoice created. Complete payment to activate your subscription."
+    )
+
+    return redirect(
+        "invoice_detail",
+        invoice_id=invoice.id
+    )
+
+
+@login_required
+def billing_view(request):
+    payments = PaymentRecord.objects.filter(
+        user=request.user
+    )
+
+    invoices = Invoice.objects.filter(
+        user=request.user
+    )
+
+    return render(
+        request,
+        "core/billing.html",
+        {
+            "payments": payments,
+            "invoices": invoices,
+        }
+    )
+
+
+@login_required
+def invoices_view(request):
+    invoices = Invoice.objects.filter(
+        user=request.user
+    ).select_related("payment")
+
+    return render(
+        request,
+        "core/invoices.html",
+        {"invoices": invoices}
+    )
+
+
+@login_required
+def invoice_detail(request, invoice_id):
+    invoice = get_object_or_404(
+        Invoice,
+        id=invoice_id,
+        user=request.user
+    )
+
+    return render(
+        request,
+        "core/invoice_detail.html",
+        {"invoice": invoice}
+    )
+
+
+@login_required
+def analytics_view(request):
+    campaigns = Campaign.objects.filter(owner=request.user)
+
+    totals = campaigns.aggregate(
+        impressions=Sum("impressions"),
+        reach=Sum("reach"),
+        likes=Sum("likes"),
+        comments=Sum("comments"),
+        shares=Sum("shares"),
+        clicks=Sum("clicks"),
+        spend=Sum("spend"),
+    )
+
+    for key in totals:
+        totals[key] = totals[key] or 0
+
+    return render(
+        request,
+        "core/analytics.html",
+        {
+            "campaigns": campaigns,
+            "totals": totals,
+        }
+    )
+
+
+@login_required
+def settings_view(request):
+    profile = request.user.profile
+
+    form = ProfileForm(
+        request.POST or None,
+        instance=profile
+    )
+
+    if request.method == "POST" and form.is_valid():
+        form.save()
+        messages.success(request, "Settings saved.")
+        return redirect("settings")
+
+    return render(
+        request,
+        "core/settings.html",
+        {
+            "form": form,
+            "profile": profile,
+        }
+    )
+
+
+@login_required
+def calendar_view(request):
+    campaigns = Campaign.objects.filter(
+        owner=request.user
+    ).select_related("client")
+
+    return render(
+        request,
+        "core/calendar.html",
+        {"campaigns": campaigns}
+    )
+
+
+@login_required
+def team_view(request):
+    teams = Team.objects.filter(
+        owner=request.user
+    ).prefetch_related("members")
+
+    if request.method == "POST":
+        profile = request.user.profile
+
+        if profile.plan != "AGENCY":
+            messages.error(
+                request,
+                "Team management requires an AGENCY subscription."
+            )
+            return redirect("packages")
+
+        name = request.POST.get("name", "").strip()
+
+        if name:
+            Team.objects.create(
+                owner=request.user,
+                name=name
+            )
+            messages.success(request, "Team created.")
+            return redirect("team")
+
+    return render(
+        request,
+        "core/team.html",
+        {"teams": teams}
+    )
+
+
+@login_required
+def reports_view(request):
+    campaigns = Campaign.objects.filter(
+        owner=request.user
+    ).select_related("client")
+
+    return render(
+        request,
+        "core/reports.html",
+        {"campaigns": campaigns}
+    )
+
+
+@login_required
+@require_POST
+def notification_read(request, notification_id):
+    notification = get_object_or_404(
+        Notification,
+        id=notification_id,
+        user=request.user
+    )
+
+    notification.is_read = True
+    notification.save(update_fields=["is_read"])
+
+    return redirect("dashboard")
+
+
+@login_required
+@admin_required
+def admin_dashboard(request):
+    users = User.objects.all()
+
+    profiles = Profile.objects.all()
+
+    payments = PaymentRecord.objects.filter(
+        status="paid"
+    )
+
+    revenue = payments.aggregate(
+        total=Sum("amount")
+    )["total"] or Decimal("0")
+
+    context = {
+        "total_users": users.count(),
+        "active_users": users.filter(is_active=True).count(),
+        "suspended_users": users.filter(is_active=False).count(),
+        "total_campaigns": Campaign.objects.count(),
+        "total_social_accounts": SocialAccount.objects.count(),
+        "total_invoices": Invoice.objects.count(),
+        "start_users": profiles.filter(plan="START").count(),
+        "pro_users": profiles.filter(plan="PRO").count(),
+        "agency_users": profiles.filter(plan="AGENCY").count(),
+        "revenue": revenue,
+        "recent_payments": PaymentRecord.objects.select_related(
+            "user"
+        )[:10],
+    }
+
+    return render(
+        request,
+        "core/admin_dashboard.html",
+        context
+    )
+
+
+@login_required
+@admin_required
+def admin_users(request):
+    users = User.objects.select_related("profile").order_by("-date_joined")
+
+    return render(
+        request,
+        "core/admin_users.html",
+        {"users": users}
+    )
+
+
+@login_required
+@admin_required
+@require_POST
+def admin_change_user_status(request, user_id):
+    user = get_object_or_404(User, id=user_id)
+
+    if user.is_superuser:
+        messages.error(request, "Superuser status cannot be changed here.")
+        return redirect("admin_users")
+
+    user.is_active = not user.is_active
+    user.save(update_fields=["is_active"])
+
+    messages.success(request, "User status updated.")
+
+    return redirect("admin_users")
+
+
+@login_required
+@admin_required
+def admin_plans(request):
+    plans = SubscriptionPlan.objects.all().order_by("price")
+
+    return render(
+        request,
+        "core/admin_plans.html",
+        {"plans": plans}
+    )
+
+
+@login_required
+@admin_required
+def admin_plan_edit(request, plan_id):
+    plan = get_object_or_404(SubscriptionPlan, id=plan_id)
+
+    if request.method == "POST":
+        try:
+            price = Decimal(request.POST.get("price", "0"))
+            limit = int(request.POST.get("account_limit", "0"))
+
+            if price < 0 or limit < 1:
+                raise ValueError
+
+            plan.price = price
+            plan.account_limit = limit
+            plan.team_management = (
+                request.POST.get("team_management") == "on"
+            )
+            plan.active = request.POST.get("active") == "on"
+            plan.save()
+
+            messages.success(request, "Plan updated.")
+            return redirect("admin_plans")
+
+        except (ValueError, TypeError):
+            messages.error(request, "Please enter valid plan values.")
+
+    return render(
+        request,
+        "core/admin_plan_edit.html",
+        {"plan": plan}
+    )

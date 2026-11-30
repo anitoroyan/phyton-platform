@@ -1,0 +1,17 @@
+
+{% extends "base.html" %}
+{% block title %}Users — PHYTON Admin{% endblock %}
+{% block content %}
+<section class="page-container">
+    <div class="page-heading"><div><span class="section-label">ADMINISTRATION</span><h1>Users</h1></div></div>
+    <div class="content-card">
+        {% if users %}
+        <div class="table-responsive"><table><thead><tr><th>Username</th><th>Email</th><th>Joined</th></tr></thead><tbody>
+        {% for account in users %}
+        <tr><td>{{ account.username }}</td><td>{{ account.email }}</td><td>{{ account.date_joined|date:"d.m.Y" }}</td></tr>
+        {% endfor %}
+        </tbody></table></div>
+        {% else %}<p class="empty-state">No users found.</p>{% endif %}
+    </div>
+</section>
+{% endblock %}

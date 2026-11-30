@@ -1,0 +1,20 @@
+
+{% extends "base.html" %}
+{% block title %}Analytics — PHYTON{% endblock %}
+{% block content %}
+<section class="page-container">
+    <div class="page-heading"><div><span class="section-label">PERFORMANCE</span><h1>Analytics</h1><p>Review your campaign performance.</p></div></div>
+    <div class="stats-grid">
+        <div class="stat-card"><span>Total Campaigns</span><strong>{{ campaigns_count|default:"0" }}</strong></div>
+        <div class="stat-card"><span>Active Campaigns</span><strong>{{ active_campaigns_count|default:"0" }}</strong></div>
+        <div class="stat-card"><span>Total Clients</span><strong>{{ clients_count|default:"0" }}</strong></div>
+    </div>
+    <div class="content-card"><h2>Campaign Overview</h2>
+        {% if campaigns %}
+        <div class="table-responsive"><table><thead><tr><th>Campaign</th><th>Client</th><th>Status</th></tr></thead><tbody>
+        {% for campaign in campaigns %}<tr><td>{{ campaign.name }}</td><td>{{ campaign.client }}</td><td>{{ campaign.status }}</td></tr>{% endfor %}
+        </tbody></table></div>
+        {% else %}<p class="empty-state">Campaign data will appear here when you create campaigns.</p>{% endif %}
+    </div>
+</section>
+{% endblock %}

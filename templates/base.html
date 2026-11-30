@@ -1,0 +1,97 @@
+
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#0b0912">
+    <title>{% block title %}PHYTON — SMM Platform{% endblock %}</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+    {% block extra_css %}{% endblock %}
+</head>
+<body>
+
+<div class="site-shell">
+
+    <header class="main-header">
+        <a href="/" class="brand">
+            <span class="brand-mark">P</span>
+            <span>PHYTON<span class="brand-dot">.</span></span>
+        </a>
+
+        <nav class="main-nav">
+            <a href="/">Home</a>
+            <a href="/#features">Features</a>
+            <a href="/#pricing">Pricing</a>
+            <a href="/#about">About</a>
+        </nav>
+
+        <div class="header-actions">
+            {% if user.is_authenticated %}
+                <a href="/dashboard/" class="btn btn-outline">Dashboard</a>
+                <form action="/logout/" method="post" class="logout-form">
+                    {% csrf_token %}
+                    <button type="submit" class="btn btn-primary">Log out</button>
+                </form>
+            {% else %}
+                <a href="/login/" class="btn btn-outline">Log in</a>
+                <a href="/register/" class="btn btn-primary">Get Started</a>
+            {% endif %}
+        </div>
+
+        <button class="mobile-menu-toggle" id="mobileMenuToggle" aria-label="Open menu">
+            <span></span><span></span><span></span>
+        </button>
+    </header>
+
+    <nav class="mobile-nav" id="mobileNav">
+        <a href="/">Home</a>
+        <a href="/#features">Features</a>
+        <a href="/#pricing">Pricing</a>
+        <a href="/#about">About</a>
+        {% if user.is_authenticated %}
+            <a href="/dashboard/">Dashboard</a>
+            <a href="/logout/">Log out</a>
+        {% else %}
+            <a href="/login/">Log in</a>
+            <a href="/register/">Get Started</a>
+        {% endif %}
+    </nav>
+
+    {% if messages %}
+        <div class="messages-container">
+            {% for message in messages %}
+                <div class="message message-{{ message.tags }}">
+                    {{ message }}
+                </div>
+            {% endfor %}
+        </div>
+    {% endif %}
+
+    <main class="main-content">
+        {% block content %}{% endblock %}
+    </main>
+
+    <footer class="main-footer">
+        <div class="footer-inner">
+            <a href="/" class="brand footer-brand">
+                <span class="brand-mark">P</span>
+                <span>PHYTON<span class="brand-dot">.</span></span>
+            </a>
+            <p>One platform. Every social connection.</p>
+            <span class="copyright">© {% now "Y" %} PHYTON. All rights reserved.</span>
+        </div>
+    </footer>
+
+</div>
+
+<script src="{% static 'js/main.js' %}"></script>
+{% block extra_js %}{% endblock %}
+</body>
+</html>

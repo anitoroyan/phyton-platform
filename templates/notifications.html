@@ -1,0 +1,19 @@
+
+{% extends "base.html" %}
+{% block title %}Notifications — PHYTON{% endblock %}
+{% block content %}
+<section class="page-container">
+    <div class="page-heading"><div><span class="section-label">UPDATES</span><h1>Notifications</h1><p>Stay informed about your workspace.</p></div></div>
+    <div class="content-card">
+        {% for notification in notifications %}
+        <div class="notification-item">
+            <strong>{{ notification.title }}</strong>
+            <p>{{ notification.message }}</p>
+            <small>{{ notification.created_at|date:"d.m.Y H:i" }}</small>
+        </div>
+        {% empty %}
+        <p class="empty-state">You're all caught up. No notifications yet.</p>
+        {% endfor %}
+    </div>
+</section>
+{% endblock %}

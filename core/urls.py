@@ -1,0 +1,63 @@
+
+from django.urls import path
+
+from . import views
+
+urlpatterns = [
+    path("", views.landing, name="landing"),
+
+    path("register/", views.register_view, name="register"),
+    path("login/", views.login_view, name="login"),
+    path("logout/", views.logout_view, name="logout"),
+
+    path("dashboard/", views.dashboard, name="dashboard"),
+
+    path("clients/", views.clients_view, name="clients"),
+    path("clients/add/", views.client_create, name="client_create"),
+    path("clients/<int:client_id>/", views.client_detail, name="client_detail"),
+    path("clients/<int:client_id>/edit/", views.client_edit, name="client_edit"),
+    path("clients/<int:client_id>/delete/", views.client_delete, name="client_delete"),
+
+    path("campaigns/", views.campaigns_view, name="campaigns"),
+    path("campaigns/add/", views.campaign_create, name="campaign_create"),
+    path("campaigns/<int:campaign_id>/", views.campaign_detail, name="campaign_detail"),
+    path("campaigns/<int:campaign_id>/edit/", views.campaign_edit, name="campaign_edit"),
+    path("campaigns/<int:campaign_id>/delete/", views.campaign_delete, name="campaign_delete"),
+
+    path("social-accounts/", views.social_accounts_view, name="social_accounts"),
+    path("social-accounts/add/", views.social_account_create, name="social_account_create"),
+    path("social-accounts/<int:account_id>/delete/", views.social_account_delete, name="social_account_delete"),
+
+    path("packages/", views.packages_view, name="packages"),
+    path("subscribe/<str:plan_code>/", views.subscribe_view, name="subscribe"),
+
+    path("billing/", views.billing_view, name="billing"),
+    path("invoices/", views.invoices_view, name="invoices"),
+    path("invoices/<int:invoice_id>/", views.invoice_detail, name="invoice_detail"),
+
+    path("analytics/", views.analytics_view, name="analytics"),
+    path("calendar/", views.calendar_view, name="calendar"),
+    path("reports/", views.reports_view, name="reports"),
+    path("team/", views.team_view, name="team"),
+    path("settings/", views.settings_view, name="settings"),
+
+    path(
+        "notifications/<int:notification_id>/read/",
+        views.notification_read,
+        name="notification_read"
+    ),
+
+    path("platform-admin/", views.admin_dashboard, name="admin_dashboard"),
+    path("platform-admin/users/", views.admin_users, name="admin_users"),
+    path(
+        "platform-admin/users/<int:user_id>/toggle/",
+        views.admin_change_user_status,
+        name="admin_change_user_status"
+    ),
+    path("platform-admin/plans/", views.admin_plans, name="admin_plans"),
+    path(
+        "platform-admin/plans/<int:plan_id>/",
+        views.admin_plan_edit,
+        name="admin_plan_edit"
+    ),
+]

@@ -1,0 +1,25 @@
+
+{% extends "base.html" %}
+{% block title %}Campaigns — PHYTON{% endblock %}
+{% block content %}
+<section class="dashboard-layout">
+    <aside class="dashboard-sidebar">
+        <a href="/dashboard/" class="sidebar-link">▦ Overview</a>
+        <a href="/clients/" class="sidebar-link">♙ Clients</a>
+        <a href="/campaigns/" class="sidebar-link active">◈ Campaigns</a>
+        <a href="/social-accounts/" class="sidebar-link">◎ Social Accounts</a>
+    </aside>
+    <div class="dashboard-main">
+        <div class="page-heading"><div><span class="section-label">MARKETING</span><h1>Campaigns</h1><p>Organize and monitor your campaigns.</p></div><a href="/campaigns/add/" class="btn btn-primary">+ New Campaign</a></div>
+        <div class="content-card">
+            {% if campaigns %}
+            <div class="table-responsive"><table><thead><tr><th>Name</th><th>Client</th><th>Status</th><th>Actions</th></tr></thead><tbody>
+            {% for campaign in campaigns %}
+            <tr><td>{{ campaign.name }}</td><td>{{ campaign.client }}</td><td><span class="status-tag">{{ campaign.status }}</span></td><td><a href="/campaigns/{{ campaign.id }}/edit/">Edit</a> · <a href="/campaigns/{{ campaign.id }}/delete/">Delete</a></td></tr>
+            {% endfor %}
+            </tbody></table></div>
+            {% else %}<p class="empty-state">No campaigns created yet.</p>{% endif %}
+        </div>
+    </div>
+</section>
+{% endblock %}

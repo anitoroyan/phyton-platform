@@ -1,0 +1,26 @@
+
+{% extends "base.html" %}
+{% block title %}Social Accounts — PHYTON{% endblock %}
+{% block content %}
+<section class="dashboard-layout">
+    <aside class="dashboard-sidebar">
+        <a href="/dashboard/" class="sidebar-link">▦ Overview</a>
+        <a href="/clients/" class="sidebar-link">♙ Clients</a>
+        <a href="/campaigns/" class="sidebar-link">◈ Campaigns</a>
+        <a href="/social-accounts/" class="sidebar-link active">◎ Social Accounts</a>
+    </aside>
+    <div class="dashboard-main">
+        <div class="page-heading"><div><span class="section-label">INTEGRATIONS</span><h1>Social Accounts</h1><p>Manage your social media account records.</p></div><a href="/social-accounts/add/" class="btn btn-primary">+ Add Account</a></div>
+        <div class="content-card">
+            {% if accounts %}
+            <div class="table-responsive"><table><thead><tr><th>Platform</th><th>Account</th><th>Status</th></tr></thead><tbody>
+            {% for account in accounts %}
+            <tr><td>{{ account.platform }}</td><td>{{ account.account_name }}</td><td><span class="status-tag">{{ account.status }}</span></td></tr>
+            {% endfor %}
+            </tbody></table></div>
+            {% else %}<p class="empty-state">No social accounts added yet.</p>{% endif %}
+        </div>
+        <p class="form-help">Adding an account record does not establish a real Meta or TikTok connection. OAuth integration is a separate development step.</p>
+    </div>
+</section>
+{% endblock %}

@@ -377,3 +377,10 @@ td { color: #e0d9eb; font-size: 11px; padding: 15px 13px; border-bottom: 1px sol
     height: auto;
     object-fit: contain;
 }
+
+.brand-logo {
+    display: block !important;
+    width: 230px !important;
+    height: auto !important;
+    object-fit: contain;
+}

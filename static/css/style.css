@@ -371,3 +371,9 @@ td { color: #e0d9eb; font-size: 11px; padding: 15px 13px; border-bottom: 1px sol
     .stats-grid { grid-template-columns: 1fr; }
     .hero-buttons { flex-direction: column; }
 }
+.brand-logo {
+    display: block;
+    width: 230px;
+    height: auto;
+    object-fit: contain;
+}

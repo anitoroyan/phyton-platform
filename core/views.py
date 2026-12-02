@@ -748,3 +748,20 @@ def admin_plan_edit(request, plan_id):
         "core/admin_plan_edit.html",
         {"plan": plan}
     )
+from django.contrib.auth.decorators import login_required
+from django.views.decorators.http import require_POST
+from django.shortcuts import redirect
+from django.contrib import messages
+
+@login_required
+@require_POST
+def delete_my_account(request):
+    user = request.user
+
+    if user.is_superuser:
+        messages.error(request, "Admin account cannot be deleted here.")
+        return redirect("settings")
+
+    user.delete()
+    messages.success(request, "Your account has been deleted.")
+    return redirect("landing")

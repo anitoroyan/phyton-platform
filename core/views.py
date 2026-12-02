@@ -67,6 +67,7 @@ def register_view(request):
     return render(request, "core/register.html", {"form": form})
 
 
+
 def login_view(request):
     if request.user.is_authenticated:
         return redirect("dashboard")
@@ -76,11 +77,25 @@ def login_view(request):
     if request.method == "POST" and form.is_valid():
         from django.contrib.auth import authenticate
 
+        username = form.cleaned_data["username"].strip()
+        password = form.cleaned_data["password"]
+
         user = authenticate(
             request,
-            username=form.cleaned_data["username"],
-            password=form.cleaned_data["password"],
+            username=username,
+            password=password
         )
+
+        if user is None and "@" in username:
+            try:
+                account = User.objects.get(email__iexact=username)
+                user = authenticate(
+                    request,
+                    username=account.username,
+                    password=password
+                )
+            except User.DoesNotExist:
+                user = None
 
         if user is not None:
             login(request, user)
@@ -89,6 +104,7 @@ def login_view(request):
         messages.error(request, "Incorrect username or password.")
 
     return render(request, "core/login.html", {"form": form})
+
 
 
 @login_required

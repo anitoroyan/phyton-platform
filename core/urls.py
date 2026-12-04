@@ -47,8 +47,8 @@ urlpatterns = [
     path("settings/", views.settings_view, name="settings"),
     path("settings/delete-account/", views.delete_my_account, name="delete_my_account"),
 
+    path("notifications/", views.notifications_view, name="notifications"),
     path(
-        path("notifications/", views.notifications_view, name="notifications"),
         "notifications/<int:notification_id>/read/",
         views.notification_read,
         name="notification_read"

@@ -44,8 +44,7 @@ from .services import (
 
 
 def landing(request):
-    if request.user.is_authenticated:
-        return redirect("dashboard")
+   
 
     plans = SubscriptionPlan.objects.filter(active=True).order_by("price")
 

@@ -91,20 +91,10 @@
 
             <p>One platform. Every social connection.</p>
 
-            <div class="footer-nav-links" style="display: flex; gap: 20px; justify-content: center; flex-wrap: wrap; margin: 14px 0 8px;">
-                <a href="/" style="color: #e4e4e7; text-decoration: none; font-size: 14px;">Home</a>
-                <a href="/#features" style="color: #e4e4e7; text-decoration: none; font-size: 14px;">Features</a>
-                <a href="/#pricing" style="color: #e4e4e7; text-decoration: none; font-size: 14px;">Pricing</a>
-                <a href="/#about" style="color: #e4e4e7; text-decoration: none; font-size: 14px;">About</a>
-                {% if user.is_authenticated %}
-                    <a href="/dashboard/" style="color: #e4e4e7; text-decoration: none; font-size: 14px;">Dashboard</a>
-                {% endif %}
-            </div>
-
-            <div class="footer-legal-links" style="display: flex; gap: 20px; justify-content: center; flex-wrap: wrap; margin: 8px 0 14px;">
-                <a href="{% url 'privacy_policy' %}" style="color: #a1a1aa; text-decoration: none; font-size: 13px;">Privacy Policy</a>
-                <a href="{% url 'terms_of_service' %}" style="color: #a1a1aa; text-decoration: none; font-size: 13px;">Terms of Service</a>
-                <a href="{% url 'data_deletion' %}" style="color: #a1a1aa; text-decoration: none; font-size: 13px;">Data Deletion</a>
+            <div class="footer-legal-links" style="display: flex; gap: 20px; justify-content: center; flex-wrap: wrap; margin: 12px 0;">
+                <a href="{% url 'privacy_policy' %}" style="color: #a1a1aa; text-decoration: none; font-size: 14px;">Privacy Policy</a>
+                <a href="{% url 'terms_of_service' %}" style="color: #a1a1aa; text-decoration: none; font-size: 14px;">Terms of Service</a>
+                <a href="{% url 'data_deletion' %}" style="color: #a1a1aa; text-decoration: none; font-size: 14px;">Data Deletion</a>
             </div>
 
             <span class="copyright">© {% now "Y" %} PHYTON MARKETING. All rights reserved.</span>

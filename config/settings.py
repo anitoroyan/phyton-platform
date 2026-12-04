@@ -1,4 +1,3 @@
-
 import os
 from pathlib import Path
 from dotenv import load_dotenv
@@ -134,3 +133,11 @@ CSRF_COOKIE_HTTPONLY = True
 REST_FRAMEWORK = {
     "DEFAULT_PERMISSION_CLASSES": ["rest_framework.permissions.IsAuthenticated"],
 }
+
+# Meta (Facebook / Instagram) Integration
+META_APP_ID = os.getenv("META_APP_ID", "")
+META_APP_SECRET = os.getenv("META_APP_SECRET", "")
+META_REDIRECT_URI = os.getenv(
+    "META_REDIRECT_URI",
+    "https://phytonmarketing.app/social-accounts/meta/callback/"
+)

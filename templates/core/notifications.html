@@ -1,19 +1,45 @@
+{% extends "core/base.html" %}
 
-{% extends "base.html" %}
 {% block title %}Notifications — PHYTON{% endblock %}
+
 {% block content %}
 <section class="page-container">
-    <div class="page-heading"><div><span class="section-label">UPDATES</span><h1>Notifications</h1><p>Stay informed about your workspace.</p></div></div>
-    <div class="content-card">
-        {% for notification in notifications %}
-        <div class="notification-item">
-            <strong>{{ notification.title }}</strong>
-            <p>{{ notification.message }}</p>
-            <small>{{ notification.created_at|date:"d.m.Y H:i" }}</small>
+    <div class="page-heading">
+        <div>
+            <span class="section-label">ACTIVITY</span>
+            <h1>Notifications</h1>
+            <p>Stay updated with your workspace alerts and account activity.</p>
         </div>
-        {% empty %}
-        <p class="empty-state">You're all caught up. No notifications yet.</p>
-        {% endfor %}
+    </div>
+
+    <div class="content-card">
+        {% if notifications %}
+            <div style="display: flex; flex-direction: column; gap: 14px;">
+                {% for item in notifications %}
+                    <div style="display: flex; justify-content: space-between; align-items: center; gap: 16px; padding: 14px 16px; border-radius: 12px; background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.08);">
+                        <div>
+                            <strong style="display: block; margin-bottom: 4px;">
+                                {{ item.title }}
+                                {% if not item.is_read %}
+                                    <span style="font-size: 0.75rem; color: #a855f7; margin-left: 8px;">● New</span>
+                                {% endif %}
+                            </strong>
+                            <p style="margin: 0; color: #a1a1aa; font-size: 0.92rem;">{{ item.message }}</p>
+                            <small style="color: #71717a;">{{ item.created_at|date:"M d, Y H:i" }}</small>
+                        </div>
+
+                        {% if not item.is_read %}
+                            <form method="post" action="{% url 'notification_read' item.id %}">
+                                {% csrf_token %}
+                                <button type="submit" class="btn btn-outline">Mark as read</button>
+                            </form>
+                        {% endif %}
+                    </div>
+                {% endfor %}
+            </div>
+        {% else %}
+            <p class="empty-state">You have no notifications yet.</p>
+        {% endif %}
     </div>
 </section>
 {% endblock %}

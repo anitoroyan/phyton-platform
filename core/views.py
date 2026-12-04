@@ -1,7 +1,10 @@
-
+import secrets
 from datetime import timedelta
 from decimal import Decimal
+from urllib.parse import urlencode
 
+import requests
+from django.conf import settings
 from django.contrib import messages
 from django.contrib.auth import login, logout
 from django.contrib.auth.decorators import login_required
@@ -49,6 +52,18 @@ def landing(request):
     return render(request, "core/landing.html", {"plans": plans})
 
 
+def privacy_policy_view(request):
+    return render(request, "core/privacy_policy.html")
+
+
+def terms_of_service_view(request):
+    return render(request, "core/terms_of_service.html")
+
+
+def data_deletion_view(request):
+    return render(request, "core/data_deletion.html")
+
+
 def register_view(request):
     if request.user.is_authenticated:
         return redirect("dashboard")
@@ -65,7 +80,6 @@ def register_view(request):
         form = RegisterForm()
 
     return render(request, "core/register.html", {"form": form})
-
 
 
 def login_view(request):
@@ -104,7 +118,6 @@ def login_view(request):
         messages.error(request, "Incorrect username or password.")
 
     return render(request, "core/login.html", {"form": form})
-
 
 
 @login_required
@@ -370,8 +383,178 @@ def social_accounts_view(request):
         {
             "accounts": accounts,
             "clients": clients,
+            "meta_configured": bool(settings.META_APP_ID and settings.META_APP_SECRET),
         }
     )
+
+
+@login_required
+def meta_oauth_start(request):
+    if not settings.META_APP_ID or not settings.META_APP_SECRET:
+        messages.error(request, "Meta App credentials are not configured yet.")
+        return redirect("social_accounts")
+
+    state = secrets.token_urlsafe(24)
+    request.session["meta_oauth_state"] = state
+
+    scopes = [
+        "public_profile",
+        "email",
+        "pages_show_list",
+        "pages_read_engagement",
+        "pages_manage_posts",
+        "instagram_basic",
+        "instagram_content_publish",
+    ]
+
+    params = {
+        "client_id": settings.META_APP_ID,
+        "redirect_uri": settings.META_REDIRECT_URI,
+        "state": state,
+        "scope": ",".join(scopes),
+        "response_type": "code",
+    }
+
+    auth_url = f"https://www.facebook.com/v21.0/dialog/oauth?{urlencode(params)}"
+    return redirect(auth_url)
+
+
+@login_required
+def meta_oauth_callback(request):
+    error = request.GET.get("error")
+    if error:
+        error_desc = request.GET.get("error_description", "Authorization cancelled.")
+        messages.error(request, f"Meta authorization failed: {error_desc}")
+        return redirect("social_accounts")
+
+    code = request.GET.get("code")
+    state = request.GET.get("state")
+    saved_state = request.session.pop("meta_oauth_state", None)
+
+    if not code or not state or state != saved_state:
+        messages.error(request, "Invalid OAuth state. Please try connecting again.")
+        return redirect("social_accounts")
+
+    try:
+        # 1. Exchange authorization code for short-lived user access token
+        token_resp = requests.get(
+            "https://graph.facebook.com/v21.0/oauth/access_token",
+            params={
+                "client_id": settings.META_APP_ID,
+                "redirect_uri": settings.META_REDIRECT_URI,
+                "client_secret": settings.META_APP_SECRET,
+                "code": code,
+            },
+            timeout=15,
+        )
+        token_data = token_resp.json()
+        short_token = token_data.get("access_token")
+        if not short_token:
+            messages.error(request, "Could not obtain access token from Meta.")
+            return redirect("social_accounts")
+
+        # 2. Exchange for 60-day long-lived user access token
+        long_resp = requests.get(
+            "https://graph.facebook.com/v21.0/oauth/access_token",
+            params={
+                "grant_type": "fb_exchange_token",
+                "client_id": settings.META_APP_ID,
+                "client_secret": settings.META_APP_SECRET,
+                "fb_exchange_token": short_token,
+            },
+            timeout=15,
+        )
+        long_data = long_resp.json()
+        user_token = long_data.get("access_token", short_token)
+        expires_in = long_data.get("expires_in")
+        expires_at = (
+            timezone.now() + timedelta(seconds=int(expires_in))
+            if expires_in
+            else timezone.now() + timedelta(days=60)
+        )
+
+        # 3. Fetch Facebook Pages & linked Instagram Business/Creator accounts
+        pages_resp = requests.get(
+            "https://graph.facebook.com/v21.0/me/accounts",
+            params={
+                "fields": "id,name,access_token,instagram_business_account{id,username,name}",
+                "access_token": user_token,
+            },
+            timeout=15,
+        )
+        pages_data = pages_resp.json().get("data", [])
+
+        connected_count = 0
+
+        for page in pages_data:
+            page_id = page.get("id")
+            page_name = page.get("name", "Facebook Page")
+            page_token = page.get("access_token", user_token)
+
+            if page_id:
+                SocialAccount.objects.update_or_create(
+                    owner=request.user,
+                    platform="facebook",
+                    external_account_id=page_id,
+                    defaults={
+                        "account_name": page_name,
+                        "access_token": page_token,
+                        "token_expires_at": expires_at,
+                        "status": "connected",
+                        "connected_at": timezone.now(),
+                    },
+                )
+                connected_count += 1
+
+            ig_account = page.get("instagram_business_account")
+            if ig_account and ig_account.get("id"):
+                ig_id = ig_account["id"]
+                ig_username = ig_account.get("username") or ig_account.get("name") or "Instagram Account"
+                SocialAccount.objects.update_or_create(
+                    owner=request.user,
+                    platform="instagram",
+                    external_account_id=ig_id,
+                    defaults={
+                        "account_name": f"@{ig_username}" if not ig_username.startswith("@") else ig_username,
+                        "access_token": page_token,
+                        "token_expires_at": expires_at,
+                        "status": "connected",
+                        "connected_at": timezone.now(),
+                    },
+                )
+                connected_count += 1
+
+        # Fallback: if user has no Facebook Pages yet, save basic Facebook profile connection
+        if connected_count == 0:
+            me_resp = requests.get(
+                "https://graph.facebook.com/v21.0/me",
+                params={"fields": "id,name", "access_token": user_token},
+                timeout=15,
+            )
+            me_data = me_resp.json()
+            if me_data.get("id"):
+                SocialAccount.objects.update_or_create(
+                    owner=request.user,
+                    platform="facebook",
+                    external_account_id=me_data["id"],
+                    defaults={
+                        "account_name": me_data.get("name", "Facebook Account"),
+                        "access_token": user_token,
+                        "token_expires_at": expires_at,
+                        "status": "connected",
+                        "connected_at": timezone.now(),
+                    },
+                )
+                connected_count += 1
+
+        messages.success(
+            request,
+            f"Successfully connected {connected_count} Meta account(s)."
+        )
+    except requests.RequestException:
+        messages.error(request, "Network error while communicating with Meta API.")
+
+    return redirect("social_accounts")
 
 
 @login_required
@@ -427,6 +610,7 @@ def social_account_delete(request, account_id):
     messages.success(request, "Social account removed.")
 
     return redirect("social_accounts")
+
 
 @login_required
 def packages_view(request):
@@ -764,10 +948,7 @@ def admin_plan_edit(request, plan_id):
         "core/admin_plan_edit.html",
         {"plan": plan}
     )
-from django.contrib.auth.decorators import login_required
-from django.views.decorators.http import require_POST
-from django.shortcuts import redirect
-from django.contrib import messages
+
 
 @login_required
 @require_POST

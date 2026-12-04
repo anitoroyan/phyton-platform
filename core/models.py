@@ -1,4 +1,3 @@
-
 import uuid
 
 from django.conf import settings
@@ -121,6 +120,8 @@ class SocialAccount(models.Model):
     platform = models.CharField(max_length=20, choices=PLATFORM_CHOICES)
     account_name = models.CharField(max_length=200)
     external_account_id = models.CharField(max_length=255, blank=True)
+    access_token = models.TextField(blank=True)
+    token_expires_at = models.DateTimeField(null=True, blank=True)
     status = models.CharField(
         max_length=20,
         choices=STATUS_CHOICES,

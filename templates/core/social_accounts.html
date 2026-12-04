@@ -1,10 +1,92 @@
-Django>=5.1,<6.0
-djangorestframework>=3.15
-dj-database-url>=2.2
-psycopg[binary]>=3.2
-python-dotenv>=1.0
-whitenoise>=6.8
-gunicorn>=23.0
-Pillow>=10.0
-reportlab>=4.2
-requests>=2.32
+{% extends "core/base.html" %}
+
+{% block title %}Social Accounts — PHYTON{% endblock %}
+
+{% block content %}
+<section class="page-container">
+    <div class="page-heading">
+        <div>
+            <span class="section-label">INTEGRATIONS</span>
+            <h1>Social Accounts</h1>
+            <p>Connect your official Facebook Pages and Instagram Business/Creator accounts via Meta API.</p>
+        </div>
+    </div>
+
+    <div class="content-card" style="margin-bottom: 24px;">
+        <h2>Official Meta Integration (Facebook & Instagram)</h2>
+        <p style="margin-bottom: 16px; color: #a1a1aa;">
+            Authorize PHYTON to securely access your Facebook Pages and connected Instagram accounts for publishing and analytics.
+        </p>
+        <a href="{% url 'meta_oauth_start' %}" class="btn btn-primary">
+            Connect Facebook & Instagram →
+        </a>
+    </div>
+
+    <div class="content-card" style="margin-bottom: 24px;">
+        <h2>Add account manually</h2>
+        <form method="post" action="{% url 'social_account_create' %}" class="auth-form">
+            {% csrf_token %}
+            <div class="form-group">
+                <label>Platform</label>
+                <select name="platform" required>
+                    <option value="">Select platform</option>
+                    <option value="instagram">Instagram</option>
+                    <option value="facebook">Facebook</option>
+                    <option value="tiktok">TikTok</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label>Account name</label>
+                <input name="account_name" required maxlength="200">
+            </div>
+            <div class="form-group">
+                <label>Client (optional)</label>
+                <select name="client">
+                    <option value="">No client selected</option>
+                    {% for client in clients %}
+                        <option value="{{ client.id }}">{{ client.name }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <button class="btn btn-outline" type="submit">Add manual record</button>
+        </form>
+    </div>
+
+    <div class="content-card">
+        <h2>Your accounts</h2>
+        {% if accounts %}
+            <div class="table-responsive">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Platform</th>
+                            <th>Account</th>
+                            <th>Client</th>
+                            <th>Status</th>
+                            <th></th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for account in accounts %}
+                            <tr>
+                                <td>{{ account.get_platform_display }}</td>
+                                <td>{{ account.account_name }}</td>
+                                <td>{{ account.client|default:"—" }}</td>
+                                <td>{{ account.get_status_display }}</td>
+                                <td>
+                                    <form method="post" action="{% url 'social_account_delete' account.id %}">
+                                        {% csrf_token %}
+                                        <button class="text-button" type="submit">Remove</button>
+                                    </form>
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% else %}
+            <p class="empty-state">No social accounts added yet.</p>
+        {% endif %}
+    </div>
+</section>
+{% endblock %}

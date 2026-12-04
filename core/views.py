@@ -416,7 +416,26 @@ def meta_oauth_start(request):
 
     auth_url = f"https://www.facebook.com/v21.0/dialog/oauth?{urlencode(params)}"
     return redirect(auth_url)
+@login_required
+def instagram_oauth_start(request):
+    if not settings.META_APP_ID or not settings.META_APP_SECRET:
+        messages.error(request, "Meta App credentials are not configured yet.")
+        return redirect("social_accounts")
 
+    state = secrets.token_urlsafe(24)
+    request.session["meta_oauth_state"] = state
+
+    params = {
+        "client_id": settings.META_APP_ID,
+        "redirect_uri": settings.META_REDIRECT_URI,
+        "state": state,
+        "config_id": "1677561787384377",
+        "response_type": "code",
+        "override_default_response_type": "true",
+    }
+
+    auth_url = f"https://www.facebook.com/v21.0/dialog/oauth?{urlencode(params)}"
+    return redirect(auth_url)
 
 @login_required
 def meta_oauth_callback(request):

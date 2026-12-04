@@ -1,10 +1,13 @@
-
 from django.urls import path
 
 from . import views
 
 urlpatterns = [
     path("", views.landing, name="landing"),
+
+    path("privacy-policy/", views.privacy_policy_view, name="privacy_policy"),
+    path("terms-of-service/", views.terms_of_service_view, name="terms_of_service"),
+    path("data-deletion/", views.data_deletion_view, name="data_deletion"),
 
     path("register/", views.register_view, name="register"),
     path("login/", views.login_view, name="login"),
@@ -25,6 +28,8 @@ urlpatterns = [
     path("campaigns/<int:campaign_id>/delete/", views.campaign_delete, name="campaign_delete"),
 
     path("social-accounts/", views.social_accounts_view, name="social_accounts"),
+    path("social-accounts/meta/connect/", views.meta_oauth_start, name="meta_oauth_start"),
+    path("social-accounts/meta/callback/", views.meta_oauth_callback, name="meta_oauth_callback"),
     path("social-accounts/add/", views.social_account_create, name="social_account_create"),
     path("social-accounts/<int:account_id>/delete/", views.social_account_delete, name="social_account_delete"),
 
@@ -40,6 +45,7 @@ urlpatterns = [
     path("reports/", views.reports_view, name="reports"),
     path("team/", views.team_view, name="team"),
     path("settings/", views.settings_view, name="settings"),
+    path("settings/delete-account/", views.delete_my_account, name="delete_my_account"),
 
     path(
         "notifications/<int:notification_id>/read/",

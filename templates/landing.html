@@ -1,383 +1,102 @@
 
-{% extends "base.html" %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-{% block title %}PHYTON — All Your Social Media in One Place{% endblock %}
+    <title>PHYTON Marketing</title>
 
-{% block content %}
+    <style>
+        * {
+            box-sizing: border-box;
+        }
 
-<!-- HERO SECTION -->
-<section class="hero-section">
-    <div class="hero-glow hero-glow-one"></div>
-    <div class="hero-glow hero-glow-two"></div>
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: #0f172a;
+            color: white;
+        }
 
-    <div class="hero-content">
-        <div class="hero-badge">
-            <span class="status-dot"></span>
-            THE SMARTER WAY TO MANAGE SOCIAL MEDIA
-        </div>
+        header {
+            padding: 25px 8%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
 
-        <h1>
-            Manage your social media.
-            <span>Grow your business.</span>
-        </h1>
+        .logo {
+            font-size: 28px;
+            font-weight: bold;
+        }
 
-        <p class="hero-description">
-            One powerful platform to manage clients, organize campaigns,
-            track performance and grow your social media business.
-        </p>
+        nav a {
+            color: white;
+            text-decoration: none;
+            margin-left: 25px;
+        }
 
-        <div class="hero-buttons">
-            <a href="/register/" class="btn btn-primary btn-large">
-                Get Started <span>→</span>
-            </a>
-            <a href="#features" class="btn btn-outline btn-large">
-                Explore Features
-            </a>
-        </div>
+        main {
+            text-align: center;
+            padding: 130px 20px;
+        }
 
-        <div class="hero-trust">
-            <div class="trust-avatars">
-                <span>P</span>
-                <span>S</span>
-                <span>M</span>
-            </div>
-            <p>Built for modern SMM specialists and agencies</p>
-        </div>
-    </div>
+        h1 {
+            font-size: 48px;
+        }
 
-    <div class="hero-visual">
-        <div class="dashboard-preview">
-            <div class="preview-topbar">
-                <div class="preview-dots">
-                    <span></span><span></span><span></span>
-                </div>
-                <span>PHYTON DASHBOARD</span>
-                <span class="preview-live">● LIVE</span>
-            </div>
+        p {
+            font-size: 20px;
+            color: #cbd5e1;
+        }
 
-            <div class="preview-body">
-                <div class="preview-sidebar">
-                    <div class="preview-logo">P</div>
-                    <span class="active">▦</span>
-                    <span>◉</span>
-                    <span>▤</span>
-                    <span>◷</span>
-                    <span>⚙</span>
-                </div>
+        .btn {
+            display: inline-block;
+            background: #6366f1;
+            color: white;
+            padding: 15px 30px;
+            border-radius: 8px;
+            text-decoration: none;
+            font-size: 18px;
+            margin: 15px 8px;
+        }
 
-                <div class="preview-main">
-                    <div class="preview-heading">
-                        <div>
-                            <small>OVERVIEW</small>
-                            <h3>Welcome back!</h3>
-                        </div>
-                        <span class="preview-date">Your workspace</span>
-                    </div>
+        .btn:hover {
+            background: #4f46e5;
+        }
 
-                    <div class="preview-stats">
-                        <div class="preview-stat">
-                            <small>Total Clients</small>
-                            <strong>24</strong>
-                            <span>+12% this month</span>
-                        </div>
-                        <div class="preview-stat">
-                            <small>Campaigns</small>
-                            <strong>18</strong>
-                            <span>Active projects</span>
-                        </div>
-                    </div>
+        .login {
+            background: transparent;
+            border: 1px solid #6366f1;
+        }
+    </style>
+</head>
 
-                    <div class="preview-chart">
-                        <div class="chart-heading">
-                            <strong>Performance Overview</strong>
-                            <small>Last 7 days</small>
-                        </div>
-                        <div class="chart-bars">
-                            <span style="height:35%"></span>
-                            <span style="height:55%"></span>
-                            <span style="height:43%"></span>
-                            <span style="height:75%"></span>
-                            <span style="height:60%"></span>
-                            <span style="height:90%"></span>
-                            <span style="height:70%"></span>
-                        </div>
-                        <div class="chart-labels">
-                            <span>MON</span>
-                            <span>TUE</span>
-                            <span>WED</span>
-                            <span>THU</span>
-                            <span>FRI</span>
-                            <span>SAT</span>
-                            <span>SUN</span>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
+<body>
 
-        <div class="floating-card floating-card-top">
-            <span class="floating-icon">↗</span>
-            <div>
-                <strong>Campaign Growth</strong>
-                <small>Track your progress</small>
-            </div>
-        </div>
+<header>
+    <div class="logo">PHYTON Marketing</div>
 
-        <div class="floating-card floating-card-bottom">
-            <span class="floating-icon">✓</span>
-            <div>
-                <strong>All in one place</strong>
-                <small>Your work, organized</small>
-            </div>
-        </div>
-    </div>
-</section>
+    <nav>
+        <a href="{% url 'login' %}">Login</a>
+        <a href="{% url 'register' %}">Register</a>
+    </nav>
+</header>
 
+<main>
+    <h1>Welcome to PHYTON</h1>
 
-<!-- FEATURES SECTION -->
-<section class="features-section section-padding" id="features">
-    <div class="section-heading">
-        <span class="section-label">WHAT WE OFFER</span>
-        <h2>Everything you need.<br><span>One powerful platform.</span></h2>
-        <p>
-            Spend less time managing tools and more time growing your
-            clients' social media presence.
-        </p>
-    </div>
+    <p>Your smart marketing platform</p>
 
-    <div class="features-grid">
+    <a href="{% url 'register' %}" class="btn">
+        Get Started
+    </a>
 
-        <div class="feature-card">
-            <div class="feature-icon">▦</div>
-            <h3>Smart Dashboard</h3>
-            <p>
-                Manage your daily activities, monitor projects and
-                access everything from one workspace.
-            </p>
-        </div>
+    <a href="{% url 'login' %}" class="btn login">
+        Login
+    </a>
+</main>
 
-        <div class="feature-card">
-            <div class="feature-icon">♙</div>
-            <h3>Client Management</h3>
-            <p>
-                Keep client information, projects and important
-                details organized in one place.
-            </p>
-        </div>
-
-        <div class="feature-card">
-            <div class="feature-icon">◈</div>
-            <h3>Campaign Management</h3>
-            <p>
-                Organize campaigns, track their progress and
-                manage your marketing activities.
-            </p>
-        </div>
-
-        <div class="feature-card">
-            <div class="feature-icon">◎</div>
-            <h3>Social Accounts</h3>
-            <p>
-                Keep your social media account information
-                organized in a centralized workspace.
-            </p>
-        </div>
-
-        <div class="feature-card">
-            <div class="feature-icon">▤</div>
-            <h3>Analytics & Reports</h3>
-            <p>
-                Review performance data and create a clearer
-                picture of your marketing results.
-            </p>
-        </div>
-
-        <div class="feature-card">
-            <div class="feature-icon">♧</div>
-            <h3>Team Collaboration</h3>
-            <p>
-                Organize your agency team and manage work
-                across different projects.
-            </p>
-        </div>
-
-    </div>
-</section>
-
-
-<!-- HOW IT WORKS -->
-<section class="how-section section-padding">
-    <div class="section-heading">
-        <span class="section-label">HOW IT WORKS</span>
-        <h2>Simple workflow.<br><span>Better organization.</span></h2>
-        <p>Start managing your SMM business in three simple steps.</p>
-    </div>
-
-    <div class="steps-grid">
-        <div class="step-card">
-            <span class="step-number">01</span>
-            <div class="step-line"></div>
-            <h3>Create your account</h3>
-            <p>Register and set up your personal workspace.</p>
-        </div>
-
-        <div class="step-card">
-            <span class="step-number">02</span>
-            <div class="step-line"></div>
-            <h3>Organize your work</h3>
-            <p>Add clients, campaigns and social account details.</p>
-        </div>
-
-        <div class="step-card">
-            <span class="step-number">03</span>
-            <div class="step-line"></div>
-            <h3>Track your progress</h3>
-            <p>Manage projects and review your business performance.</p>
-        </div>
-    </div>
-</section>
-
-
-<!-- PRICING SECTION -->
-<section class="pricing-section section-padding" id="pricing">
-    <div class="section-heading">
-        <span class="section-label">SIMPLE PRICING</span>
-        <h2>Choose your plan.<br><span>Grow at your pace.</span></h2>
-        <p>Flexible plans designed for specialists and growing agencies.</p>
-    </div>
-
-    <div class="pricing-grid">
-
-        <div class="pricing-card">
-            <div class="pricing-top">
-                <span class="plan-name">START</span>
-                <h3>For individuals</h3>
-                <p>Everything you need to get started.</p>
-            </div>
-
-            <div class="plan-price">
-                <strong>9,900</strong>
-                <span>AMD / month</span>
-            </div>
-
-            <ul class="plan-features">
-                <li>✓ Up to 3 social accounts</li>
-                <li>✓ Client management</li>
-                <li>✓ Campaign management</li>
-                <li>✓ Basic dashboard</li>
-                <li>✓ Basic reports</li>
-            </ul>
-
-            <a href="/register/" class="btn btn-outline btn-full">
-                Choose START
-            </a>
-        </div>
-
-
-        <div class="pricing-card pricing-card-featured">
-            <div class="popular-label">MOST POPULAR</div>
-
-            <div class="pricing-top">
-                <span class="plan-name">PRO</span>
-                <h3>For professionals</h3>
-                <p>More tools for growing your business.</p>
-            </div>
-
-            <div class="plan-price">
-                <strong>19,900</strong>
-                <span>AMD / month</span>
-            </div>
-
-            <ul class="plan-features">
-                <li>✓ Up to 10 social accounts</li>
-                <li>✓ Client management</li>
-                <li>✓ Campaign management</li>
-                <li>✓ Advanced analytics</li>
-                <li>✓ Reports and notifications</li>
-            </ul>
-
-            <a href="/register/" class="btn btn-primary btn-full">
-                Choose PRO
-            </a>
-        </div>
-
-
-        <div class="pricing-card">
-            <div class="pricing-top">
-                <span class="plan-name">AGENCY</span>
-                <h3>For growing agencies</h3>
-                <p>Manage your agency in one place.</p>
-            </div>
-
-            <div class="plan-price">
-                <strong>39,900</strong>
-                <span>AMD / month</span>
-            </div>
-
-            <ul class="plan-features">
-                <li>✓ Up to 30 social accounts</li>
-                <li>✓ Everything in PRO</li>
-                <li>✓ Team management</li>
-                <li>✓ Team collaboration</li>
-                <li>✓ Agency workspace</li>
-            </ul>
-
-            <a href="/register/" class="btn btn-outline btn-full">
-                Choose AGENCY
-            </a>
-        </div>
-
-    </div>
-
-    <p class="pricing-note">
-        All plans are subject to the features available in the selected subscription.
-    </p>
-</section>
-
-
-<!-- ABOUT SECTION -->
-<section class="about-section section-padding" id="about">
-    <div class="about-content">
-        <span class="section-label">ABOUT PHYTON</span>
-        <h2>Built for people<br>who <span>make brands grow.</span></h2>
-
-        <p>
-            PHYTON is designed to simplify the way social media
-            specialists and agencies organize their daily work.
-            From client management to campaign organization,
-            everything is brought together in one platform.
-        </p>
-
-        <a href="/register/" class="btn btn-primary">
-            Start with PHYTON →
-        </a>
-    </div>
-
-    <div class="about-visual">
-        <div class="about-orbit orbit-one"></div>
-        <div class="about-orbit orbit-two"></div>
-        <div class="about-center">P</div>
-        <span class="orbit-item orbit-item-one">SMM</span>
-        <span class="orbit-item orbit-item-two">CRM</span>
-        <span class="orbit-item orbit-item-three">DATA</span>
-        <span class="orbit-item orbit-item-four">TEAM</span>
-    </div>
-</section>
-
-
-<!-- FINAL CTA -->
-<section class="cta-section">
-    <div class="cta-glow"></div>
-
-    <div class="cta-content">
-        <span class="section-label">READY TO GET ORGANIZED?</span>
-        <h2>Your social media business.<br><span>One smarter workspace.</span></h2>
-        <p>Bring your clients, campaigns and workflow together with PHYTON.</p>
-
-        <a href="/register/" class="btn btn-primary btn-large">
-            Create Your Account →
-        </a>
-    </div>
-</section>
-
-{% endblock %}
+</body>
+</html>

@@ -822,11 +822,13 @@ def reports_view(request):
 
 
 @login_required
-@require_POST
-@login_required
 def notifications_view(request):
     notifications = Notification.objects.filter(user=request.user)
     return render(request, "core/notifications.html", {"notifications": notifications})
+
+
+@login_required
+@require_POST
 def notification_read(request, notification_id):
     notification = get_object_or_404(
         Notification,
@@ -837,7 +839,7 @@ def notification_read(request, notification_id):
     notification.is_read = True
     notification.save(update_fields=["is_read"])
 
-    return redirect("dashboard")
+    return redirect("notifications")
 
 
 @login_required

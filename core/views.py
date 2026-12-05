@@ -31,6 +31,7 @@ from .forms import (
     ProfileForm,
 )
 from .models import (
+    Profile,
     Client,
     Campaign,
     SocialAccount,
@@ -1134,19 +1135,3 @@ def promote_posts_view(request):
             "ig_account": ig_account,
         }
     )
-def contact_view(request):
-    if request.method == "POST":
-        messages.success(request, "Thank you! Your message has been sent. We will contact you shortly.")
-        return redirect("contact")
-    return render(request, "core/contact.html")
-
-
-def about_view(request):
-    return render(request, "core/about.html")
-from django.template import TemplateDoesNotExist
-
-def about_view(request):
-    try:
-        return render(request, "core/about.html")
-    except TemplateDoesNotExist:
-        return render(request, "about.html")

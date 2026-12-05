@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% block title %}Promote Instagram Posts — PHYTON{% endblock %}
+{% block content %}
+<section class="page-container">
+    <div class="section-heading">
+        <span class="section-label">INSTAGRAM ADS</span>
+        <h1>Select posts to <span>promote.</span></h1>
+        <p>
+            {% if ig_account %}
+                Connected page: <strong>{{ ig_account.account_name }}</strong>
+            {% else %}
+                Demo Instagram Feed (Connect your real Instagram account anytime in Social Accounts)
+            {% endif %}
+        </p>
+    </div>
+
+    <form method="post" class="content-card">
+        {% csrf_token %}
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 20px; margin-bottom: 24px;">
+            {% for post in posts %}
+            <label style="border: 1px solid rgba(255,255,255,0.12); border-radius: 12px; padding: 14px; cursor: pointer; display: block;">
+                <img src="{{ post.image }}" alt="{{ post.title }}" style="width: 100%; height: 180px; object-fit: cover; border-radius: 8px; margin-bottom: 10px;">
+                <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 6px;">
+                    <input type="checkbox" name="selected_posts" value="{{ post.id }}" checked>
+                    <strong>{{ post.title }}</strong>
+                </div>
+                <p style="font-size: 13px; opacity: 0.8; margin-bottom: 6px;">{{ post.caption }}</p>
+                <small style="opacity: 0.6;">Posted: {{ post.date }} • ♥ {{ post.likes }}</small>
+            </label>
+            {% endfor %}
+        </div>
+
+        <div style="display: flex; gap: 16px; flex-wrap: wrap; align-items: flex-end; border-top: 1px solid rgba(255,255,255,0.1); padding-top: 20px;">
+            <div>
+                <label style="display: block; font-size: 13px; margin-bottom: 6px;">Budget per post (AMD)</label>
+                <input type="number" name="budget" value="5000" min="1000" step="500" style="padding: 10px; border-radius: 8px; border: 1px solid #333; background: #161324; color: #fff;">
+            </div>
+            <div>
+                <label style="display: block; font-size: 13px; margin-bottom: 6px;">Duration (Days)</label>
+                <input type="number" name="days" value="5" min="1" max="30" style="padding: 10px; border-radius: 8px; border: 1px solid #333; background: #161324; color: #fff;">
+            </div>
+            <button type="submit" class="btn btn-primary">Launch Ads Now 🚀</button>
+        </div>
+    </form>
+</section>
+{% endblock %}

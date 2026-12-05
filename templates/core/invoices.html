@@ -1,3 +1,33 @@
 {% extends "base.html" %}
 {% block title %}Invoices — PHYTON{% endblock %}
-{% block content %}<section class="page-container"><div class="page-heading"><div><span class="section-label">BILLING</span><h1>Invoices</h1></div></div><div class="content-card">{% for invoice in invoices %}<p><a href="{% url 'invoice_detail' invoice.id %}">{{ invoice.invoice_number }}</a> — {{ invoice.amount }} {{ invoice.currency }} — {{ invoice.get_status_display }}</p>{% empty %}<p class="empty-state">No invoices yet.</p>{% endfor %}</div></section>{% endblock %}
+{% block content %}
+<section class="page-container">
+    <div class="section-heading">
+        <span class="section-label">BILLING</span>
+        <h1>Invoices</h1>
+    </div>
+
+    <div class="content-card">
+        {% if invoices %}
+        <div style="display: flex; flex-direction: column; gap: 14px;">
+            {% for invoice in invoices %}
+            <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; padding-bottom: 12px; border-bottom: 1px solid rgba(255,255,255,0.08);">
+                <a href="{% url 'invoice_detail' invoice.id %}" style="color: #fff; text-decoration: none; font-weight: 600;">
+                    {{ invoice.invoice_number }} — {{ invoice.amount }} {{ invoice.currency }} — 
+                    <span style="color: {% if invoice.status == 'paid' %}#4ade80{% else %}#facc15{% endif %};">
+                        {{ invoice.get_status_display }}
+                    </span>
+                </a>
+                <div style="display: flex; gap: 8px;">
+                    <a href="{% url 'invoice_detail' invoice.id %}" class="btn btn-outline" style="padding: 6px 12px; font-size: 13px;">Open</a>
+                    <a href="{% url 'invoice_pdf' invoice.id %}" class="btn btn-primary" style="padding: 6px 12px; font-size: 13px;">Download PDF</a>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        {% else %}
+        <p class="empty-state">No invoices yet.</p>
+        {% endif %}
+    </div>
+</section>
+{% endblock %}

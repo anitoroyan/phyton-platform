@@ -1,11 +1,10 @@
 <!DOCTYPE html>
-<html lang="ru">
+<html lang="en">
 <head>
 <meta charset="UTF-8">
-<link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;700&display=swap" rel="stylesheet">
 <style>
     @page { size: A4; margin: 1.5cm; }
-    body { font-family: 'Roboto', sans-serif; color: #1c1e21; font-size: 11px; }
+    body { font-family: Helvetica, Arial, sans-serif; color: #1c1e21; font-size: 11px; }
     table { width: 100%; border-collapse: collapse; }
     .header-table { border-bottom: 1px solid #dadde1; padding-bottom: 15px; margin-bottom: 20px; }
     .title { font-size: 16px; font-weight: bold; }
@@ -30,8 +29,8 @@
     <table class="header-table">
         <tr>
             <td>
-                <div class="title">Налоговая накладная для {{ client_name }}</div>
-                <div class="sub">Идентификатор аккаунта: {{ account_id }}</div>
+                <div class="title">Tax Invoice for {{ client_name }}</div>
+                <div class="sub">Account ID: {{ account_id }}</div>
             </td>
             <td class="logo">PHYTON Ads</td>
         </tr>
@@ -40,31 +39,31 @@
     <table class="info-table">
         <tr>
             <td style="width: 65%;">
-                <span class="label">Дата счета/оплаты</span>
+                <span class="label">Invoice / Payment Date</span>
                 {{ payment_date }}
 
-                <span class="label">Способ оплаты</span>
+                <span class="label">Payment Method</span>
                 {{ payment_method }}<br>
-                <span class="sub">Контрольный номер: {{ reference_number }}</span>
+                <span class="sub">Reference Number: {{ reference_number }}</span>
 
-                <span class="label">ID транзакции</span>
+                <span class="label">Transaction ID</span>
                 {{ transaction_id }}
 
-                <span class="label">Тип продукта</span>
+                <span class="label">Product Type</span>
                 {{ product_type }}
             </td>
             <td class="amount-box" style="width: 35%;">
                 {% if is_paid %}
-                    <div class="status-paid">Оплачено</div>
+                    <div class="status-paid">Paid</div>
                 {% else %}
-                    <div class="status-pending">Ожидает оплаты</div>
+                    <div class="status-pending">Pending Payment</div>
                 {% endif %}
                 <div class="total">{{ total_amount }}</div>
             </td>
         </tr>
     </table>
 
-    <div class="section-title">Кампании</div>
+    <div class="section-title">Campaigns</div>
 
     {% for camp in campaigns %}
     <table class="camp-table">
@@ -74,16 +73,16 @@
         </tr>
         <tr>
             <td colspan="2" class="camp-sub">
-                От {{ camp.start_date|default:"—" }} до {{ camp.end_date|default:"—" }}
+                From {{ camp.start_date|default:"—" }} to {{ camp.end_date|default:"—" }}
             </td>
         </tr>
         <tr>
-            <td class="camp-sub">Цель: «{{ camp.objective|default:"Вовлеченность" }}» | Показы: {{ camp.impressions }}</td>
+            <td class="camp-sub">Objective: "{{ camp.objective|default:"Engagement" }}" | Impressions: {{ camp.impressions }}</td>
             <td class="camp-sub" style="text-align: right;">{{ camp.spend }} AMD</td>
         </tr>
     </table>
     {% empty %}
-    <p class="sub">Рекламные кампании по данному пакету (активация подписки).</p>
+    <p class="sub">Advertising campaigns included in this subscription package.</p>
     {% endfor %}
 
 </body>

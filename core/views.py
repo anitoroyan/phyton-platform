@@ -1130,3 +1130,4 @@ def promote_posts_view(request):
             "ig_account": ig_account,
         }
     )
+confirm_payment(invoice.payment, f"CARD-{uuid.uuid4().hex[:10].upper()}")

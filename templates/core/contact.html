@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% block title %}Contact Us — PHYTON{% endblock %}
+{% block content %}
+<section class="page-container">
+    <div class="section-heading">
+        <span class="section-label">SUPPORT & LEGAL</span>
+        <h1>Contact <span>Us.</span></h1>
+        <p>Have questions about subscriptions, billing, or campaigns? Reach out to our team.</p>
+    </div>
+
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 24px;">
+        <div class="content-card">
+            <h3>Merchant & Legal Information</h3>
+            <p style="line-height: 1.8; color: #d4d4d8;">
+                <strong>Legal Entity:</strong> IE Mariam Sargsyan (ԱՁ Մարիամ Սարգսյան)<br>
+                <strong>TIN (ՀՎՀՀ):</strong> 48714579<br>
+                <strong>Legal Address:</strong> 5 Malatia St., Apt. 0032, Malatia-Sebastia, Yerevan, Armenia<br>
+                <strong>Phone:</strong> <a href="tel:+37455218841" style="color: #a78bfa;">+374 55-218-841</a><br>
+                <strong>Email:</strong> <a href="mailto:anitoroyan.work@gmail.com" style="color: #a78bfa;">anitoroyan.work@gmail.com</a><br>
+                <strong>Working Hours:</strong> Mon – Fri, 10:00 – 19:00 (AMT)
+            </p>
+        </div>
+
+        <div class="content-card">
+            <h3>Send a Message</h3>
+            <form method="post" style="display: flex; flex-direction: column; gap: 12px;">
+                {% csrf_token %}
+                <input type="text" name="name" placeholder="Your Name" required
+                       style="padding: 10px 12px; border-radius: 8px; border: 1px solid rgba(255,255,255,0.12); background: #161324; color: #fff;">
+                <input type="email" name="email" placeholder="Your Email" required
+                       style="padding: 10px 12px; border-radius: 8px; border: 1px solid rgba(255,255,255,0.12); background: #161324; color: #fff;">
+                <textarea name="message" rows="4" placeholder="How can we help you?" required
+                          style="padding: 10px 12px; border-radius: 8px; border: 1px solid rgba(255,255,255,0.12); background: #161324; color: #fff;"></textarea>
+                <button type="submit" class="btn btn-primary">Send Message</button>
+            </form>
+        </div>
+    </div>
+</section>
+{% endblock %}

@@ -40,7 +40,7 @@ urlpatterns = [
     path("billing/", views.billing_view, name="billing"),
     path("invoices/", views.invoices_view, name="invoices"),
     path("invoices/<int:invoice_id>/", views.invoice_detail, name="invoice_detail"),
-
+    path("invoices/<int:invoice_id>/pdf/", views.invoice_pdf_view, name="invoice_pdf"),
     path("analytics/", views.analytics_view, name="analytics"),
     path("calendar/", views.calendar_view, name="calendar"),
     path("reports/", views.reports_view, name="reports"),

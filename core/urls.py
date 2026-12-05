@@ -71,3 +71,4 @@ urlpatterns = [
         name="admin_plan_edit"
     ),
 ]
+path("contact/", views.contact_view, name="contact"),

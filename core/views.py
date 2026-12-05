@@ -1,3 +1,4 @@
+import uuid
 import secrets
 from datetime import timedelta
 from decimal import Decimal
@@ -1130,4 +1131,4 @@ def promote_posts_view(request):
             "ig_account": ig_account,
         }
     )
-confirm_payment(invoice.payment, f"CARD-{uuid.uuid4().hex[:10].upper()}")
+

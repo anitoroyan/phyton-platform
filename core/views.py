@@ -1143,3 +1143,10 @@ def contact_view(request):
 
 def about_view(request):
     return render(request, "core/about.html")
+from django.template import TemplateDoesNotExist
+
+def about_view(request):
+    try:
+        return render(request, "core/about.html")
+    except TemplateDoesNotExist:
+        return render(request, "about.html")

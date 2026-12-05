@@ -11,7 +11,7 @@ from django.contrib import messages
 from django.contrib.auth import login, logout
 from django.contrib.auth.decorators import login_required
 from django.contrib.auth.models import User
-from django.db.models import Sum, Count
+from django.db.models import Sum
 from django.http import HttpResponse
 from django.shortcuts import (
     render,
@@ -31,7 +31,6 @@ from .forms import (
     ProfileForm,
 )
 from .models import (
-    Profile,
     Client,
     Campaign,
     SocialAccount,
@@ -45,6 +44,7 @@ from .permissions import admin_required
 from .services import (
     create_subscription_invoice,
     calculate_campaign_metrics,
+    confirm_payment,
 )
 
 
@@ -63,6 +63,17 @@ def terms_of_service_view(request):
 
 def data_deletion_view(request):
     return render(request, "core/data_deletion.html")
+
+
+def contact_view(request):
+    if request.method == "POST":
+        messages.success(request, "Thank you! Your message has been sent. We will contact you shortly.")
+        return redirect("contact")
+    return render(request, "core/contact.html")
+
+
+def about_view(request):
+    return render(request, "core/about.html")
 
 
 def register_view(request):
@@ -459,7 +470,6 @@ def meta_oauth_callback(request):
         return redirect("social_accounts")
 
     try:
-        # 1. Exchange authorization code for short-lived user access token
         token_resp = requests.get(
             "https://graph.facebook.com/v21.0/oauth/access_token",
             params={
@@ -476,7 +486,6 @@ def meta_oauth_callback(request):
             messages.error(request, "Could not obtain access token from Meta.")
             return redirect("social_accounts")
 
-        # 2. Exchange for 60-day long-lived user access token
         long_resp = requests.get(
             "https://graph.facebook.com/v21.0/oauth/access_token",
             params={
@@ -496,7 +505,6 @@ def meta_oauth_callback(request):
             else timezone.now() + timedelta(days=60)
         )
 
-        # 3. Fetch Facebook Pages & linked Instagram Business/Creator accounts
         pages_resp = requests.get(
             "https://graph.facebook.com/v21.0/me/accounts",
             params={
@@ -547,7 +555,6 @@ def meta_oauth_callback(request):
                 )
                 connected_count += 1
 
-        # Fallback: if user has no Facebook Pages yet, save basic Facebook profile connection
         if connected_count == 0:
             me_resp = requests.get(
                 "https://graph.facebook.com/v21.0/me",
@@ -602,7 +609,7 @@ def social_account_create(request):
                 owner=request.user
             )
 
-        account = SocialAccount.objects.create(
+        SocialAccount.objects.create(
             owner=request.user,
             client=client,
             platform=platform,
@@ -656,8 +663,6 @@ def subscribe_view(request, plan_code):
         code=plan_code,
         active=True
     )
-
-    profile = request.user.profile
 
     account_count = SocialAccount.objects.filter(
         owner=request.user
@@ -1025,7 +1030,6 @@ def delete_my_account(request):
     user.delete()
     messages.success(request, "Your account has been deleted.")
     return redirect("landing")
-from .services import confirm_payment
 
 
 @login_required
@@ -1058,7 +1062,6 @@ def invoice_pay_view(request, invoice_id):
 def promote_posts_view(request):
     ig_account = SocialAccount.objects.filter(owner=request.user, platform="instagram").first()
 
-    # Փորձնական Instagram փոստեր (մինչև իրական Instagram API-ն կկապես)
     mock_posts = [
         {
             "id": "ig_post_101",
@@ -1131,11 +1134,3 @@ def promote_posts_view(request):
             "ig_account": ig_account,
         }
     )
-
-def contact_view(request):
-    if request.method == "POST":
-        messages.success(request, "Thank you! Your message has been sent. We will contact you shortly.")
-        return redirect("contact")
-    return render(request, "core/contact.html")
-def about_view(request):
-    return render(request, "core/about.html")

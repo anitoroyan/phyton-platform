@@ -8,10 +8,20 @@
         <p>{{ invoice.description }}</p>
         <p>Plan: {{ invoice.plan_name }}</p>
         <p>Amount: {{ invoice.amount }} {{ invoice.currency }}</p>
-        <p>Status: {{ invoice.get_status_display }}</p>
+        <p>Status: <strong>{{ invoice.get_status_display }}</strong></p>
         <p>Issued: {{ invoice.issue_date|date:"d.m.Y H:i" }}</p>
-        <div style="margin-top: 20px;">
-            <a href="{% url 'invoice_pdf' invoice.id %}" class="btn btn-primary">Download Tax Invoice (PDF)</a>
+
+        <div style="margin-top: 20px; display: flex; gap: 12px; flex-wrap: wrap;">
+            {% if invoice.status != "paid" %}
+            <form method="post" action="{% url 'invoice_pay' invoice.id %}">
+                {% csrf_token %}
+                <button type="submit" class="btn btn-primary">Pay Now ({{ invoice.amount }} {{ invoice.currency }})</button>
+            </form>
+            {% else %}
+            <a href="{% url 'promote_posts' %}" class="btn btn-primary">Select Posts & Launch Ads →</a>
+            {% endif %}
+
+            <a href="{% url 'invoice_pdf' invoice.id %}" class="btn btn-outline">Download Tax Invoice (PDF)</a>
         </div>
     </div>
 </section>

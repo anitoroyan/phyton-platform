@@ -2,9 +2,10 @@
 <html lang="ru">
 <head>
 <meta charset="UTF-8">
+<link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;700&display=swap" rel="stylesheet">
 <style>
     @page { size: A4; margin: 1.5cm; }
-    body { font-family: DejaVu Sans, sans-serif; color: #1c1e21; font-size: 11px; }
+    body { font-family: 'Roboto', sans-serif; color: #1c1e21; font-size: 11px; }
     table { width: 100%; border-collapse: collapse; }
     .header-table { border-bottom: 1px solid #dadde1; padding-bottom: 15px; margin-bottom: 20px; }
     .title { font-size: 16px; font-weight: bold; }
@@ -58,7 +59,7 @@
                 {% else %}
                     <div class="status-pending">Ожидает оплаты</div>
                 {% endif %}
-                <div class="total">{{ total_amount }} $</div>
+                <div class="total">{{ total_amount }}</div>
             </td>
         </tr>
     </table>
@@ -69,7 +70,7 @@
     <table class="camp-table">
         <tr>
             <td class="camp-name">{{ camp.name }}</td>
-            <td class="camp-cost">{{ camp.spend }} $</td>
+            <td class="camp-cost">{{ camp.spend }} AMD</td>
         </tr>
         <tr>
             <td colspan="2" class="camp-sub">
@@ -78,7 +79,7 @@
         </tr>
         <tr>
             <td class="camp-sub">Цель: «{{ camp.objective|default:"Вовлеченность" }}» | Показы: {{ camp.impressions }}</td>
-            <td class="camp-sub" style="text-align: right;">{{ camp.spend }} $</td>
+            <td class="camp-sub" style="text-align: right;">{{ camp.spend }} AMD</td>
         </tr>
     </table>
     {% empty %}

@@ -172,7 +172,7 @@ def dashboard(request):
         "total_clicks": total_clicks,
         "recent_campaigns": recent_campaigns,
         "notifications": notifications,
-        "profile": request.user.profile,
+        "profile": getattr(request.user, "profile", None),
     }
 
     return render(request, "core/dashboard.html", context)

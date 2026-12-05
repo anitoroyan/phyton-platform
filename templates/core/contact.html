@@ -1,39 +1,309 @@
-{% extends "base.html" %}
+{% extends "core/base.html" %}
 {% block title %}Contact Us — PHYTON{% endblock %}
+
+{% block extra_css %}
+<style>
+    .contact-wrapper {
+        max-width: 1120px;
+        margin: 48px auto 80px;
+        padding: 0 24px;
+    }
+
+    .contact-frame {
+        background: linear-gradient(145deg, rgba(28, 22, 46, 0.92), rgba(16, 13, 28, 0.96));
+        border: 1px solid rgba(139, 92, 246, 0.22);
+        border-radius: 24px;
+        padding: 64px 56px;
+        box-shadow: 0 28px 70px rgba(0, 0, 0, 0.55), 0 0 80px rgba(124, 58, 237, 0.12);
+        display: grid;
+        grid-template-columns: 1fr 1.15fr;
+        gap: 64px;
+        align-items: start;
+        position: relative;
+        overflow: hidden;
+    }
+
+    .contact-frame::before {
+        content: "";
+        position: absolute;
+        top: -120px;
+        left: -120px;
+        width: 340px;
+        height: 340px;
+        background: radial-gradient(circle, rgba(139, 92, 246, 0.18), transparent 70%);
+        pointer-events: none;
+    }
+
+    .contact-left h1 {
+        font-size: 46px;
+        font-weight: 800;
+        line-height: 1.12;
+        letter-spacing: -0.02em;
+        color: #ffffff;
+        margin: 0 0 18px;
+    }
+
+    .contact-left h1 span {
+        background: linear-gradient(135deg, #a78bfa, #7c3aed);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+    }
+
+    .contact-subtitle {
+        font-size: 18px;
+        font-weight: 500;
+        color: #e4e4e7;
+        margin: 0 0 12px;
+    }
+
+    .contact-desc {
+        font-size: 14.5px;
+        line-height: 1.65;
+        color: #a1a1aa;
+        margin: 0 0 36px;
+        max-width: 340px;
+    }
+
+    .contact-details {
+        display: flex;
+        flex-direction: column;
+        gap: 14px;
+        padding-top: 24px;
+        border-top: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .contact-detail-row {
+        display: flex;
+        align-items: flex-start;
+        gap: 12px;
+        font-size: 14px;
+        color: #d4d4d8;
+        line-height: 1.5;
+    }
+
+    .contact-icon {
+        width: 22px;
+        height: 22px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        color: #a78bfa;
+        font-size: 15px;
+        flex-shrink: 0;
+        margin-top: 1px;
+    }
+
+    .contact-detail-row a {
+        color: #e4e4e7;
+        text-decoration: underline;
+        text-underline-offset: 3px;
+        text-decoration-color: rgba(167, 139, 250, 0.5);
+        transition: color 0.2s ease;
+    }
+
+    .contact-detail-row a:hover {
+        color: #a78bfa;
+    }
+
+    .contact-socials {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        margin-top: 24px;
+    }
+
+    .social-pill {
+        width: 32px;
+        height: 32px;
+        border-radius: 50%;
+        background: rgba(139, 92, 246, 0.14);
+        border: 1px solid rgba(167, 139, 250, 0.28);
+        color: #e4e4e7;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 12px;
+        font-weight: 700;
+        text-decoration: none;
+        transition: all 0.2s ease;
+    }
+
+    .social-pill:hover {
+        background: #7c3aed;
+        border-color: #7c3aed;
+        color: #ffffff;
+        transform: translateY(-2px);
+    }
+
+    .contact-form {
+        display: flex;
+        flex-direction: column;
+        gap: 20px;
+    }
+
+    .form-row-2 {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 18px;
+    }
+
+    .field-group {
+        display: flex;
+        flex-direction: column;
+        gap: 7px;
+    }
+
+    .field-group label {
+        font-size: 13px;
+        font-weight: 500;
+        color: #a1a1aa;
+        letter-spacing: 0.01em;
+    }
+
+    .field-group input,
+    .field-group textarea {
+        width: 100%;
+        box-sizing: border-box;
+        background: rgba(11, 9, 18, 0.72);
+        border: 1px solid rgba(167, 139, 250, 0.28);
+        border-radius: 8px;
+        padding: 12px 14px;
+        color: #ffffff;
+        font-family: inherit;
+        font-size: 14.5px;
+        outline: none;
+        transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .field-group input:focus,
+    .field-group textarea:focus {
+        border-color: #8b5cf6;
+        box-shadow: 0 0 0 3px rgba(139, 92, 246, 0.18);
+    }
+
+    .field-group textarea {
+        min-height: 128px;
+        resize: vertical;
+    }
+
+    .form-submit-row {
+        display: flex;
+        justify-content: flex-end;
+        margin-top: 4px;
+    }
+
+    .btn-send {
+        background: linear-gradient(135deg, #8b5cf6, #6d28d9);
+        color: #ffffff;
+        border: none;
+        border-radius: 8px;
+        padding: 12px 38px;
+        font-size: 14.5px;
+        font-weight: 600;
+        cursor: pointer;
+        box-shadow: 0 8px 24px rgba(124, 58, 237, 0.35);
+        transition: transform 0.18s ease, box-shadow 0.18s ease, filter 0.18s ease;
+    }
+
+    .btn-send:hover {
+        filter: brightness(1.08);
+        transform: translateY(-1px);
+        box-shadow: 0 12px 28px rgba(124, 58, 237, 0.48);
+    }
+
+    @media (max-width: 860px) {
+        .contact-frame {
+            grid-template-columns: 1fr;
+            padding: 36px 24px;
+            gap: 36px;
+        }
+        .contact-left h1 {
+            font-size: 36px;
+        }
+        .form-row-2 {
+            grid-template-columns: 1fr;
+        }
+        .form-submit-row {
+            justify-content: stretch;
+        }
+        .btn-send {
+            width: 100%;
+        }
+    }
+</style>
+{% endblock %}
+
 {% block content %}
-<section class="page-container">
-    <div class="section-heading">
-        <span class="section-label">SUPPORT & LEGAL</span>
-        <h1>Contact <span>Us.</span></h1>
-        <p>Have questions about subscriptions, billing, or campaigns? Reach out to our team.</p>
-    </div>
-
-    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 24px;">
-        <div class="content-card">
-            <h3>Merchant & Legal Information</h3>
-            <p style="line-height: 1.8; color: #d4d4d8;">
-                <strong>Legal Entity:</strong> IE Mariam Sargsyan (ԱՁ Մարիամ Սարգսյան)<br>
-                <strong>TIN (ՀՎՀՀ):</strong> 48714579<br>
-                <strong>Legal Address:</strong> 5 Malatia St., Apt. 0032, Malatia-Sebastia, Yerevan, Armenia<br>
-                <strong>Phone:</strong> <a href="tel:+37455218841" style="color: #a78bfa;">+374 55-218-841</a><br>
-                <strong>Email:</strong> <a href="mailto:anitoroyan.work@gmail.com" style="color: #a78bfa;">anitoroyan.work@gmail.com</a><br>
-                <strong>Working Hours:</strong> Mon – Fri, 10:00 – 19:00 (AMT)
+<section class="contact-wrapper">
+    <div class="contact-frame">
+        <!-- LEFT COLUMN -->
+        <div class="contact-left">
+            <h1>Get in <span>Touch</span></h1>
+            <p class="contact-subtitle">We'd like to hear from you!</p>
+            <p class="contact-desc">
+                If you have any inquiries about subscriptions, campaigns, or billing, please use the contact form!
             </p>
+
+            <div class="contact-details">
+                <div class="contact-detail-row">
+                    <span class="contact-icon">✉</span>
+                    <a href="mailto:anitoroyan.work@gmail.com">anitoroyan.work@gmail.com</a>
+                </div>
+
+                <div class="contact-detail-row">
+                    <span class="contact-icon">☎</span>
+                    <a href="tel:+37455218841">+374 55-218-841</a>
+                </div>
+
+                <div class="contact-detail-row">
+                    <span class="contact-icon">🏢</span>
+                    <span>
+                        <strong>IE Mariam Sargsyan (ԱՁ Մարիամ Սարգսյան)</strong><br>
+                        TIN (ՀՎՀՀ): 48714579<br>
+                        5 Malatia St., Apt. 0032, Malatia-Sebastia, Yerevan, Armenia<br>
+                        <small style="color: #a1a1aa;">Mon – Fri, 10:00 – 19:00 (AMT)</small>
+                    </span>
+                </div>
+            </div>
+
+            <div class="contact-socials">
+                <a href="/#about" class="social-pill" title="Instagram">IG</a>
+                <a href="/#about" class="social-pill" title="Facebook">FB</a>
+                <a href="/#about" class="social-pill" title="TikTok">TT</a>
+                <a href="mailto:anitoroyan.work@gmail.com" class="social-pill" title="Email">@</a>
+            </div>
         </div>
 
-        <div class="content-card">
-            <h3>Send a Message</h3>
-            <form method="post" style="display: flex; flex-direction: column; gap: 12px;">
-                {% csrf_token %}
-                <input type="text" name="name" placeholder="Your Name" required
-                       style="padding: 10px 12px; border-radius: 8px; border: 1px solid rgba(255,255,255,0.12); background: #161324; color: #fff;">
-                <input type="email" name="email" placeholder="Your Email" required
-                       style="padding: 10px 12px; border-radius: 8px; border: 1px solid rgba(255,255,255,0.12); background: #161324; color: #fff;">
-                <textarea name="message" rows="4" placeholder="How can we help you?" required
-                          style="padding: 10px 12px; border-radius: 8px; border: 1px solid rgba(255,255,255,0.12); background: #161324; color: #fff;"></textarea>
-                <button type="submit" class="btn btn-primary">Send Message</button>
-            </form>
-        </div>
+        <!-- RIGHT COLUMN (FORM) -->
+        <form method="post" class="contact-form">
+            {% csrf_token %}
+
+            <div class="form-row-2">
+                <div class="field-group">
+                    <label for="first_name">First Name</label>
+                    <input type="text" id="first_name" name="first_name" required>
+                </div>
+
+                <div class="field-group">
+                    <label for="last_name">Last Name</label>
+                    <input type="text" id="last_name" name="last_name" required>
+                </div>
+            </div>
+
+            <div class="field-group">
+                <label for="email">Email *</label>
+                <input type="email" id="email" name="email" required>
+            </div>
+
+            <div class="field-group">
+                <label for="message">Message</label>
+                <textarea id="message" name="message" required></textarea>
+            </div>
+
+            <div class="form-submit-row">
+                <button type="submit" class="btn-send">Send</button>
+            </div>
+        </form>
     </div>
 </section>
 {% endblock %}

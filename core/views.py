@@ -986,3 +986,41 @@ def delete_my_account(request):
     user.delete()
     messages.success(request, "Your account has been deleted.")
     return redirect("landing")
+
+from io import BytesIO
+from django.http import HttpResponse
+from django.template.loader import get_template
+from xhtml2pdf import pisa
+
+
+@login_required
+def invoice_pdf_view(request, invoice_id):
+    invoice = get_object_or_404(Invoice, id=invoice_id, user=request.user)
+    campaigns = Campaign.objects.filter(owner=request.user)
+
+    payment = getattr(invoice, "payment", None)
+    is_paid = getattr(invoice, "status", "") == "paid" or (payment and getattr(payment, "status", "") == "paid")
+
+    context = {
+        "client_name": request.user.get_full_name() or request.user.username,
+        "account_id": f"PHY-{request.user.id:06d}",
+        "payment_date": invoice.created_at.strftime("%d.%m.%Y, %H:%M") if hasattr(invoice, "created_at") else "—",
+        "payment_method": getattr(payment, "method", "Bank Card") if payment else "Bank Card",
+        "reference_number": f"INV-{invoice.id:05d}",
+        "transaction_id": getattr(payment, "transaction_id", f"TXN-{invoice.id}982734") if payment else f"TXN-{invoice.id}982734",
+        "product_type": "PHYTON Реклама / Пакет",
+        "is_paid": is_paid,
+        "total_amount": getattr(invoice, "amount", "0.00"),
+        "campaigns": campaigns,
+    }
+
+    template = get_template("core/invoice_pdf.html")
+    html = template.render(context)
+    result = BytesIO()
+    pdf = pisa.pisaDocument(BytesIO(html.encode("UTF-8")), result)
+
+    if not pdf.err:
+        response = HttpResponse(result.getvalue(), content_type="application/pdf")
+        response["Content-Disposition"] = f'attachment; filename="invoice_{invoice.id}.pdf"'
+        return response
+    return HttpResponse("Error generating PDF", status=500)

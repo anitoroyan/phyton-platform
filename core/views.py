@@ -1132,3 +1132,8 @@ def promote_posts_view(request):
         }
     )
 
+def contact_view(request):
+    if request.method == "POST":
+        messages.success(request, "Thank you! Your message has been sent. We will contact you shortly.")
+        return redirect("contact")
+    return render(request, "core/contact.html")

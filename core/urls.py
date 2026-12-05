@@ -8,6 +8,7 @@ urlpatterns = [
     path("privacy-policy/", views.privacy_policy_view, name="privacy_policy"),
     path("terms-of-service/", views.terms_of_service_view, name="terms_of_service"),
     path("data-deletion/", views.data_deletion_view, name="data_deletion"),
+    path("contact/", views.contact_view, name="contact"),
 
     path("register/", views.register_view, name="register"),
     path("login/", views.login_view, name="login"),
@@ -71,4 +72,3 @@ urlpatterns = [
         name="admin_plan_edit"
     ),
 ]
-path("contact/", views.contact_view, name="contact"),

@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<style>
+    @page { size: A4; margin: 1.5cm; }
+    body { font-family: DejaVu Sans, sans-serif; color: #1c1e21; font-size: 11px; }
+    table { width: 100%; border-collapse: collapse; }
+    .header-table { border-bottom: 1px solid #dadde1; padding-bottom: 15px; margin-bottom: 20px; }
+    .title { font-size: 16px; font-weight: bold; }
+    .sub { color: #606770; font-size: 10px; }
+    .logo { font-size: 18px; font-weight: bold; color: #0668E1; text-align: right; }
+    .info-table { margin-bottom: 25px; }
+    .info-table td { vertical-align: top; }
+    .label { font-weight: bold; margin-top: 8px; display: block; }
+    .amount-box { text-align: right; }
+    .status-paid { color: #2e7d32; font-weight: bold; font-size: 13px; }
+    .status-pending { color: #d32f2f; font-weight: bold; font-size: 13px; }
+    .total { font-size: 22px; font-weight: bold; margin: 5px 0; }
+    .section-title { font-size: 13px; font-weight: bold; border-bottom: 1px solid #dadde1; padding-bottom: 6px; margin-bottom: 12px; }
+    .camp-table { margin-bottom: 12px; border-bottom: 1px solid #f0f2f5; padding-bottom: 8px; }
+    .camp-name { font-weight: bold; }
+    .camp-cost { font-weight: bold; text-align: right; }
+    .camp-sub { color: #606770; font-size: 10px; padding-top: 3px; }
+</style>
+</head>
+<body>
+
+    <table class="header-table">
+        <tr>
+            <td>
+                <div class="title">Налоговая накладная для {{ client_name }}</div>
+                <div class="sub">Идентификатор аккаунта: {{ account_id }}</div>
+            </td>
+            <td class="logo">PHYTON Ads</td>
+        </tr>
+    </table>
+
+    <table class="info-table">
+        <tr>
+            <td style="width: 65%;">
+                <span class="label">Дата счета/оплаты</span>
+                {{ payment_date }}
+
+                <span class="label">Способ оплаты</span>
+                {{ payment_method }}<br>
+                <span class="sub">Контрольный номер: {{ reference_number }}</span>
+
+                <span class="label">ID транзакции</span>
+                {{ transaction_id }}
+
+                <span class="label">Тип продукта</span>
+                {{ product_type }}
+            </td>
+            <td class="amount-box" style="width: 35%;">
+                {% if is_paid %}
+                    <div class="status-paid">Оплачено</div>
+                {% else %}
+                    <div class="status-pending">Ожидает оплаты</div>
+                {% endif %}
+                <div class="total">{{ total_amount }} $</div>
+            </td>
+        </tr>
+    </table>
+
+    <div class="section-title">Кампании</div>
+
+    {% for camp in campaigns %}
+    <table class="camp-table">
+        <tr>
+            <td class="camp-name">{{ camp.name }}</td>
+            <td class="camp-cost">{{ camp.spend }} $</td>
+        </tr>
+        <tr>
+            <td colspan="2" class="camp-sub">
+                От {{ camp.start_date|default:"—" }} до {{ camp.end_date|default:"—" }}
+            </td>
+        </tr>
+        <tr>
+            <td class="camp-sub">Цель: «{{ camp.objective|default:"Вовлеченность" }}» | Показы: {{ camp.impressions }}</td>
+            <td class="camp-sub" style="text-align: right;">{{ camp.spend }} $</td>
+        </tr>
+    </table>
+    {% empty %}
+    <p class="sub">Рекламные кампании по данному пакету (активация подписки).</p>
+    {% endfor %}
+
+</body>
+</html>

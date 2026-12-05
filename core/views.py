@@ -1134,3 +1134,12 @@ def promote_posts_view(request):
             "ig_account": ig_account,
         }
     )
+def contact_view(request):
+    if request.method == "POST":
+        messages.success(request, "Thank you! Your message has been sent. We will contact you shortly.")
+        return redirect("contact")
+    return render(request, "core/contact.html")
+
+
+def about_view(request):
+    return render(request, "core/about.html")

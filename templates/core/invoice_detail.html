@@ -1,4 +1,18 @@
 {% extends "base.html" %}
 {% block title %}Invoice {{ invoice.invoice_number }} — PHYTON{% endblock %}
-{% block content %}<section class="page-container"><div class="content-card"><span class="section-label">INVOICE</span><h1>{{ invoice.invoice_number }}</h1><p>{{ invoice.description }}</p><p>Plan: {{ invoice.plan_name }}</p><p>Amount: {{ invoice.amount }} {{ invoice.currency }}</p><p>Status: {{ invoice.get_status_display }}</p><p>Issued: {{ invoice.issue_date|date:"d.m.Y H:i" }}</p></div></section>{% endblock %}
-<a href="{% url 'invoice_pdf' invoice.id %}" class="btn btn-primary">Download Tax Invoice (PDF)</a>
+{% block content %}
+<section class="page-container">
+    <div class="content-card">
+        <span class="section-label">INVOICE</span>
+        <h1>{{ invoice.invoice_number }}</h1>
+        <p>{{ invoice.description }}</p>
+        <p>Plan: {{ invoice.plan_name }}</p>
+        <p>Amount: {{ invoice.amount }} {{ invoice.currency }}</p>
+        <p>Status: {{ invoice.get_status_display }}</p>
+        <p>Issued: {{ invoice.issue_date|date:"d.m.Y H:i" }}</p>
+        <div style="margin-top: 20px;">
+            <a href="{% url 'invoice_pdf' invoice.id %}" class="btn btn-primary">Download Tax Invoice (PDF)</a>
+        </div>
+    </div>
+</section>
+{% endblock %}

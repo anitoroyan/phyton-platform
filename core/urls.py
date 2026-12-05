@@ -9,7 +9,7 @@ urlpatterns = [
     path("terms-of-service/", views.terms_of_service_view, name="terms_of_service"),
     path("data-deletion/", views.data_deletion_view, name="data_deletion"),
     path("contact/", views.contact_view, name="contact"),
-
+    path("about/", views.about_view, name="about"),
     path("register/", views.register_view, name="register"),
     path("login/", views.login_view, name="login"),
     path("logout/", views.logout_view, name="logout"),

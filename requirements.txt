@@ -8,3 +8,5 @@ gunicorn>=23.0
 Pillow>=10.0
 reportlab>=4.2
 requests>=2.32
+xhtml2pdf
+jinja2

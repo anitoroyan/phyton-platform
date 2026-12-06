@@ -255,8 +255,8 @@
             </div>
 
             <div class="plan-price">
-                <strong>9,900</strong>
-                <span>AMD / month</span>
+                <strong>${% if plans.0 %}{{ plans.0.price|floatformat:0 }}{% else %}42{% endif %}</strong>
+                <span>USD / month</span>
             </div>
 
             <ul class="plan-features">
@@ -283,8 +283,8 @@
             </div>
 
             <div class="plan-price">
-                <strong>19,900</strong>
-                <span>AMD / month</span>
+                <strong>${% if plans.1 %}{{ plans.1.price|floatformat:0 }}{% else %}85{% endif %}</strong>
+                <span>USD / month</span>
             </div>
 
             <ul class="plan-features">
@@ -309,8 +309,8 @@
             </div>
 
             <div class="plan-price">
-                <strong>39,900</strong>
-                <span>AMD / month</span>
+                <strong>${% if plans.2 %}{{ plans.2.price|floatformat:0 }}{% else %}150{% endif %}</strong>
+                <span>USD / month</span>
             </div>
 
             <ul class="plan-features">

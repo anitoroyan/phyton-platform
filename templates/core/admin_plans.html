@@ -1,4 +1,4 @@
-{% extends "base.html" %}
+{% extends "core/base.html" %}
 {% block title %}Plans — PHYTON Admin{% endblock %}
 {% block content %}
 <section class="page-container">
@@ -7,7 +7,7 @@
             <span class="section-label">ADMINISTRATION</span>
             <h1>Subscription Plans</h1>
         </div>
-        <a href="/dashboard/" class="btn btn-outline">← Back to Dashboard</a>
+        <a href="{% url 'admin_dashboard' %}" class="btn btn-outline">← Back to Dashboard</a>
     </div>
 
     <div class="content-card">
@@ -31,7 +31,7 @@
                         <td>{{ plan.account_limit }}</td>
                         <td>{{ plan.active }}</td>
                         <td style="text-align: right;">
-                            <a href="/admin/plans/{{ plan.id }}/edit/" class="btn btn-primary" style="padding: 6px 14px; font-size: 13px;">Edit</a>
+                            <a href="{% url 'admin_plan_edit' plan.id %}" class="btn btn-primary" style="padding: 6px 14px; font-size: 13px;">Edit</a>
                         </td>
                     </tr>
                 {% endfor %}

@@ -1,107 +1,206 @@
-from django.contrib.auth import views as auth_views
-from django.urls import path
+{% extends "core/base.html" %}
+{% block title %}Dashboard — PHYTON{% endblock %}
 
-from . import views
+{% block extra_css %}
+<style>
+    .sub-banner {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 16px;
+        padding: 20px 24px;
+        border-radius: 18px;
+        background: linear-gradient(135deg, rgba(139, 92, 246, 0.16), rgba(30, 22, 54, 0.92));
+        border: 1px solid rgba(167, 139, 250, 0.35);
+        margin-bottom: 24px;
+    }
+    .sub-badge {
+        display: inline-block;
+        padding: 4px 10px;
+        border-radius: 999px;
+        font-size: 11px;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.06em;
+        margin-bottom: 6px;
+    }
+    .sub-badge.active { background: rgba(16, 185, 129, 0.18); color: #6ee7b7; border: 1px solid rgba(16, 185, 129, 0.35); }
+    .sub-badge.inactive { background: rgba(244, 63, 94, 0.18); color: #fda4af; border: 1px solid rgba(244, 63, 94, 0.35); }
+    .onboarding-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+        gap: 16px;
+        margin-top: 16px;
+    }
+    .step-card {
+        padding: 20px;
+        border-radius: 16px;
+        background: rgba(255, 255, 255, 0.03);
+        border: 1px solid rgba(255, 255, 255, 0.08);
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        gap: 14px;
+    }
+    .step-card.done {
+        border-color: rgba(16, 185, 129, 0.4);
+        background: rgba(16, 185, 129, 0.06);
+    }
+    .step-num {
+        font-size: 11px;
+        font-weight: 700;
+        text-transform: uppercase;
+        color: #c4b5fd;
+        letter-spacing: 0.06em;
+    }
+    .step-card h4 { margin: 4px 0 6px; font-size: 16px; color: #ffffff; }
+    .step-card p { margin: 0; font-size: 13.5px; color: #a1a1aa; line-height: 1.5; }
+    .quick-nav {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+        margin-bottom: 24px;
+    }
+</style>
+{% endblock %}
 
-urlpatterns = [
-    path("", views.landing, name="landing"),
+{% block content %}
+<section class="page-container">
+    <div class="page-heading" style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 16px;">
+        <div>
+            <span class="section-label">WORKSPACE</span>
+            <h1>Welcome back, {{ request.user.first_name|default:request.user.username }}</h1>
+            <p>Manage your social accounts, clients, and ad campaigns in one place.</p>
+        </div>
+        <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+            <a href="{% url 'promote_posts' %}" class="btn btn-primary">+ Promote Post</a>
+            <a href="{% url 'campaign_create' %}" class="btn btn-outline">+ New Campaign</a>
+        </div>
+    </div>
 
-    path("privacy-policy/", views.privacy_policy_view, name="privacy_policy"),
-    path("terms-of-service/", views.terms_of_service_view, name="terms_of_service"),
-    path("data-deletion/", views.data_deletion_view, name="data_deletion"),
-    path("contact/", views.contact_view, name="contact"),
-    path("about/", views.about_view, name="about"),
-    path("register/", views.register_view, name="register"),
-    path("login/", views.login_view, name="login"),
-    path("logout/", views.logout_view, name="logout"),
+    <!-- Quick Navigation -->
+    <div class="quick-nav">
+        <a href="{% url 'social_accounts' %}" class="btn btn-outline" style="padding: 8px 14px; font-size: 13px;">Social Accounts ({{ social_accounts_count }})</a>
+        <a href="{% url 'clients' %}" class="btn btn-outline" style="padding: 8px 14px; font-size: 13px;">Clients ({{ clients_count }})</a>
+        <a href="{% url 'campaigns' %}" class="btn btn-outline" style="padding: 8px 14px; font-size: 13px;">Campaigns ({{ campaigns_count }})</a>
+        <a href="{% url 'analytics' %}" class="btn btn-outline" style="padding: 8px 14px; font-size: 13px;">Analytics</a>
+        <a href="{% url 'billing' %}" class="btn btn-outline" style="padding: 8px 14px; font-size: 13px;">Billing & Invoices</a>
+        <a href="{% url 'settings' %}" class="btn btn-outline" style="padding: 8px 14px; font-size: 13px;">Settings</a>
+    </div>
 
-    # Password Reset
-    path(
-        "password-reset/",
-        auth_views.PasswordResetView.as_view(
-            template_name="core/password_reset.html",
-            email_template_name="core/password_reset_email.txt",
-            subject_template_name="core/password_reset_subject.txt",
-        ),
-        name="password_reset",
-    ),
-    path(
-        "password-reset/done/",
-        auth_views.PasswordResetDoneView.as_view(
-            template_name="core/password_reset_done.html"
-        ),
-        name="password_reset_done",
-    ),
-    path(
-        "reset/<uidb64>/<token>/",
-        auth_views.PasswordResetConfirmView.as_view(
-            template_name="core/password_reset_confirm.html"
-        ),
-        name="password_reset_confirm",
-    ),
-    path(
-        "reset/done/",
-        auth_views.PasswordResetCompleteView.as_view(
-            template_name="core/password_reset_complete.html"
-        ),
-        name="password_reset_complete",
-    ),
+    <!-- Subscription Status Banner -->
+    {% if profile %}
+    <div class="sub-banner">
+        <div>
+            {% if profile.is_subscription_valid %}
+                <span class="sub-badge active">● Active Subscription</span>
+                <h3 style="margin: 2px 0 4px; font-size: 19px;">{{ profile.plan }} Plan</h3>
+                <p style="margin: 0; color: #cbd5e1; font-size: 13.5px;">
+                    <strong>{{ profile.days_remaining }} days remaining</strong> (Valid until {{ profile.subscription_end|date:"d.m.Y" }})
+                </p>
+            {% else %}
+                <span class="sub-badge inactive">● No Active Plan</span>
+                <h3 style="margin: 2px 0 4px; font-size: 19px;">Activate a Subscription</h3>
+                <p style="margin: 0; color: #cbd5e1; font-size: 13.5px;">
+                    Choose a package (START, PRO, or AGENCY) to unlock full campaign automation.
+                </p>
+            {% endif %}
+        </div>
+        <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+            <a href="{% url 'packages' %}" class="btn btn-primary">{% if profile.is_subscription_valid %}Upgrade Plan{% else %}View Packages →{% endif %}</a>
+            <a href="{% url 'invoices' %}" class="btn btn-outline">Invoices</a>
+        </div>
+    </div>
+    {% endif %}
 
-    path("dashboard/", views.dashboard, name="dashboard"),
+    <!-- Onboarding Steps for New Users -->
+    {% if social_accounts_count == 0 or campaigns_count == 0 %}
+    <div class="content-card" style="margin-bottom: 24px;">
+        <span class="section-label">GETTING STARTED</span>
+        <h2 style="margin-top: 6px;">Launch your first campaign in 3 steps</h2>
+        <div class="onboarding-grid">
+            <div class="step-card {% if social_accounts_count > 0 %}done{% endif %}">
+                <div>
+                    <span class="step-num">STEP 1 {% if social_accounts_count > 0 %}✓ COMPLETED{% endif %}</span>
+                    <h4>Connect Social Account</h4>
+                    <p>Link your Instagram, Facebook Page, or TikTok account to your workspace.</p>
+                </div>
+                <a href="{% url 'social_accounts' %}" class="btn btn-outline" style="font-size: 13px;">
+                    {% if social_accounts_count > 0 %}Manage Accounts{% else %}Connect Account →{% endif %}
+                </a>
+            </div>
 
-    path("clients/", views.clients_view, name="clients"),
-    path("clients/add/", views.client_create, name="client_create"),
-    path("clients/<int:client_id>/", views.client_detail, name="client_detail"),
-    path("clients/<int:client_id>/edit/", views.client_edit, name="client_edit"),
-    path("clients/<int:client_id>/delete/", views.client_delete, name="client_delete"),
+            <div class="step-card {% if clients_count > 0 %}done{% endif %}">
+                <div>
+                    <span class="step-num">STEP 2 {% if clients_count > 0 %}✓ COMPLETED{% endif %}</span>
+                    <h4>Add Client or Brand</h4>
+                    <p>Organize campaigns and reports under your brand or client profile.</p>
+                </div>
+                <a href="{% url 'client_create' %}" class="btn btn-outline" style="font-size: 13px;">
+                    {% if clients_count > 0 %}Add Another Client{% else %}Add Client →{% endif %}
+                </a>
+            </div>
 
-    path("campaigns/", views.campaigns_view, name="campaigns"),
-    path("campaigns/add/", views.campaign_create, name="campaign_create"),
-    path("campaigns/<int:campaign_id>/", views.campaign_detail, name="campaign_detail"),
-    path("campaigns/<int:campaign_id>/edit/", views.campaign_edit, name="campaign_edit"),
-    path("campaigns/<int:campaign_id>/delete/", views.campaign_delete, name="campaign_delete"),
+            <div class="step-card {% if campaigns_count > 0 %}done{% endif %}">
+                <div>
+                    <span class="step-num">STEP 3 {% if campaigns_count > 0 %}✓ COMPLETED{% endif %}</span>
+                    <h4>Promote a Post</h4>
+                    <p>Select a post, set your budget in USD, and start reaching your target audience.</p>
+                </div>
+                <a href="{% url 'promote_posts' %}" class="btn btn-primary" style="font-size: 13px;">Launch Ad →</a>
+            </div>
+        </div>
+    </div>
+    {% endif %}
 
-    path("social-accounts/", views.social_accounts_view, name="social_accounts"),
-    path("social-accounts/meta/connect/", views.meta_oauth_start, name="meta_oauth_start"),
-    path("social-accounts/instagram/connect/", views.instagram_oauth_start, name="instagram_oauth_start"),
-    path("social-accounts/meta/callback/", views.meta_oauth_callback, name="meta_oauth_callback"),
-    path("social-accounts/add/", views.social_account_create, name="social_account_create"),
-    path("social-accounts/<int:account_id>/delete/", views.social_account_delete, name="social_account_delete"),
+    <!-- Main KPI Metrics -->
+    <div class="stats-grid" style="margin-bottom: 24px;">
+        <div class="stat-card"><span>Active Campaigns</span><strong>{{ active_campaigns_count|default:"0" }}</strong></div>
+        <div class="stat-card"><span>Total Spend</span><strong>${{ total_spend|default:"0.00" }} USD</strong></div>
+        <div class="stat-card"><span>Total Reach</span><strong>{{ total_reach|default:"0" }}</strong></div>
+        <div class="stat-card"><span>Total Clicks</span><strong>{{ total_clicks|default:"0" }}</strong></div>
+    </div>
 
-    path("packages/", views.packages_view, name="packages"),
-    path("subscribe/<str:plan_code>/", views.subscribe_view, name="subscribe"),
+    <!-- Recent Campaigns -->
+    <div class="content-card">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px;">
+            <h2 style="margin: 0;">Recent Campaigns</h2>
+            <a href="{% url 'campaigns' %}" style="color: #c4b5fd; font-size: 13.5px; text-decoration: none;">View All →</a>
+        </div>
 
-    path("billing/", views.billing_view, name="billing"),
-    path("invoices/", views.invoices_view, name="invoices"),
-    path("invoices/<int:invoice_id>/", views.invoice_detail, name="invoice_detail"),
-    path("invoices/<int:invoice_id>/pdf/", views.invoice_pdf_view, name="invoice_pdf"),
-    path("invoices/<int:invoice_id>/pay/", views.invoice_pay_view, name="invoice_pay"),
-    path("promote-posts/", views.promote_posts_view, name="promote_posts"),
-    path("analytics/", views.analytics_view, name="analytics"),
-    path("calendar/", views.calendar_view, name="calendar"),
-    path("reports/", views.reports_view, name="reports"),
-    path("team/", views.team_view, name="team"),
-    path("settings/", views.settings_view, name="settings"),
-    path("settings/delete-account/", views.delete_my_account, name="delete_my_account"),
-
-    path("notifications/", views.notifications_view, name="notifications"),
-    path(
-        "notifications/<int:notification_id>/read/",
-        views.notification_read,
-        name="notification_read"
-    ),
-
-    path("platform-admin/", views.admin_dashboard, name="admin_dashboard"),
-    path("platform-admin/users/", views.admin_users, name="admin_users"),
-    path(
-        "platform-admin/users/<int:user_id>/toggle/",
-        views.admin_change_user_status,
-        name="admin_change_user_status"
-    ),
-    path("platform-admin/plans/", views.admin_plans, name="admin_plans"),
-    path(
-        "platform-admin/plans/<int:plan_id>/",
-        views.admin_plan_edit,
-        name="admin_plan_edit"
-    ),
-]
+        {% if recent_campaigns %}
+        <div class="table-responsive">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Campaign</th>
+                        <th>Status</th>
+                        <th>Budget</th>
+                        <th>Reach</th>
+                        <th>Clicks</th>
+                        <th style="text-align: right;">Details</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for camp in recent_campaigns %}
+                    <tr>
+                        <td><strong>{{ camp.name }}</strong></td>
+                        <td>{{ camp.get_status_display }}</td>
+                        <td>${{ camp.budget }} USD</td>
+                        <td>{{ camp.reach }}</td>
+                        <td>{{ camp.clicks }}</td>
+                        <td style="text-align: right;">
+                            <a href="{% url 'campaign_detail' camp.id %}" class="btn btn-outline" style="padding: 5px 12px; font-size: 12.5px;">Open</a>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <p class="empty-state">No campaigns yet. Click <strong>+ Promote Post</strong> above to launch your first ad.</p>
+        {% endif %}
+    </div>
+</section>
+{% endblock %}

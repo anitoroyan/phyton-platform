@@ -1,5 +1,4 @@
-
-{% extends "base.html" %}
+{% extends "core/base.html" %}
 {% block title %}Login — PHYTON{% endblock %}
 {% block content %}
 <section class="auth-section">
@@ -22,6 +21,9 @@
                 {% for error in field.errors %}<small class="field-error">{{ error }}</small>{% endfor %}
             </div>
             {% endfor %}
+            <div style="text-align: right; margin: -6px 0 14px;">
+                <a href="{% url 'password_reset' %}" style="font-size: 13px; color: #c4b5fd; text-decoration: none;">Forgot password?</a>
+            </div>
             <button type="submit" class="btn btn-primary btn-full btn-large">Log In →</button>
         </form>
         <p class="auth-switch">Don't have an account? <a href="/register/">Create one</a></p>

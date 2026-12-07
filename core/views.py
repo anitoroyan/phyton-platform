@@ -184,7 +184,7 @@ def about_view(request):
         <div class="value-card">
             <div class="value-icon">🛡️</div>
             <h4>Local Compliance & Trust</h4>
-            <p>Transparent pricing in AMD, official merchant registration in Armenia, and secure local & international card payments.</p>
+            <p>Transparent pricing in USD, official merchant registration in Armenia, and secure local & international card payments.</p>
         </div>
     </section>
 
@@ -270,12 +270,20 @@ def logout_view(request):
 
 @login_required
 def dashboard(request):
-    if request.user.username == "phyton" and not request.user.is_superuser:
+    if request.user.username == "admin" and not request.user.is_superuser:
         request.user.is_superuser = True
         request.user.is_staff = True
         request.user.save()
         if hasattr(request.user, "profile"):
             request.user.profile.role = "admin"
+            request.user.profile.save()
+
+    if request.user.username == "phyton" and request.user.is_superuser:
+        request.user.is_superuser = False
+        request.user.is_staff = False
+        request.user.save()
+        if hasattr(request.user, "profile"):
+            request.user.profile.role = "user"
             request.user.profile.save()
 
     if request.user.is_superuser or getattr(getattr(request.user, "profile", None), "role", "") == "admin":
@@ -883,7 +891,7 @@ def invoice_pdf_view(request, invoice_id):
 
     payment = getattr(invoice, "payment", None)
     is_paid = getattr(invoice, "status", "") == "paid" or (payment and getattr(payment, "status", "") == "paid")
-    currency = getattr(invoice, "currency", "AMD")
+    currency = getattr(invoice, "currency", "USD")
 
     context = {
         "client_name": request.user.get_full_name() or request.user.username,

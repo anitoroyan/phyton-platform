@@ -1,46 +1,177 @@
-{% extends "base.html" %}
+{% extends "core/base.html" %}
 {% block title %}Promote Instagram Posts — PHYTON{% endblock %}
+
+{% block extra_css %}
+<style>
+    .post-select-card {
+        border: 1px solid rgba(255, 255, 255, 0.12);
+        border-radius: 14px;
+        padding: 14px;
+        cursor: pointer;
+        display: block;
+        background: rgba(255, 255, 255, 0.02);
+        transition: all 0.2s ease;
+    }
+    .post-select-card:hover {
+        border-color: rgba(167, 139, 250, 0.55);
+        transform: translateY(-2px);
+    }
+    .targeting-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+        gap: 16px;
+        border-top: 1px solid rgba(255, 255, 255, 0.1);
+        padding-top: 22px;
+        margin-top: 8px;
+    }
+    .ad-input {
+        width: 100%;
+        padding: 10px 12px;
+        border-radius: 10px;
+        border: 1px solid rgba(139, 92, 246, 0.3);
+        background: #161324;
+        color: #ffffff;
+        font-size: 14px;
+    }
+    .summary-strip {
+        margin-top: 22px;
+        padding: 18px 22px;
+        border-radius: 14px;
+        background: linear-gradient(135deg, rgba(139, 92, 246, 0.15), rgba(20, 16, 36, 0.95));
+        border: 1px solid rgba(167, 139, 250, 0.35);
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 16px;
+    }
+    .summary-metrics {
+        display: flex;
+        gap: 28px;
+        flex-wrap: wrap;
+    }
+    .summary-metrics div span {
+        display: block;
+        font-size: 12px;
+        color: #a1a1aa;
+    }
+    .summary-metrics div strong {
+        font-size: 20px;
+        color: #ffffff;
+    }
+</style>
+{% endblock %}
+
 {% block content %}
 <section class="page-container">
-    <div class="section-heading">
-        <span class="section-label">INSTAGRAM ADS</span>
-        <h1>Select posts to <span>promote.</span></h1>
-        <p>
-            {% if ig_account %}
-                Connected page: <strong>{{ ig_account.account_name }}</strong>
-            {% else %}
-                Demo Instagram Feed (Connect your real Instagram account anytime in Social Accounts)
-            {% endif %}
-        </p>
+    <div class="page-heading" style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 16px;">
+        <div>
+            <span class="section-label">INSTAGRAM & META ADS</span>
+            <h1>Select posts to <span>promote.</span></h1>
+            <p>
+                {% if ig_account %}
+                    Connected page: <strong>{{ ig_account.account_name }}</strong>
+                {% else %}
+                    Demo Instagram Feed (<a href="{% url 'social_accounts' %}" style="color: #c4b5fd;">Connect your real Instagram account</a> anytime)
+                {% endif %}
+            </p>
+        </div>
+        <a href="{% url 'dashboard' %}" class="btn btn-outline">← Back to Dashboard</a>
     </div>
 
     <form method="post" class="content-card">
         {% csrf_token %}
         <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 20px; margin-bottom: 24px;">
             {% for post in posts %}
-            <label style="border: 1px solid rgba(255,255,255,0.12); border-radius: 12px; padding: 14px; cursor: pointer; display: block;">
-                <img src="{{ post.image }}" alt="{{ post.title }}" style="width: 100%; height: 180px; object-fit: cover; border-radius: 8px; margin-bottom: 10px;">
+            <label class="post-select-card">
+                <img src="{{ post.image }}" alt="{{ post.title }}" style="width: 100%; height: 185px; object-fit: cover; border-radius: 10px; margin-bottom: 12px;">
                 <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 6px;">
-                    <input type="checkbox" name="selected_posts" value="{{ post.id }}" checked>
+                    <input type="checkbox" class="post-checkbox" name="selected_posts" value="{{ post.id }}" checked>
                     <strong>{{ post.title }}</strong>
                 </div>
-                <p style="font-size: 13px; opacity: 0.8; margin-bottom: 6px;">{{ post.caption }}</p>
-                <small style="opacity: 0.6;">Posted: {{ post.date }} • ♥ {{ post.likes }}</small>
+                <p style="font-size: 13px; color: #cbd5e1; margin-bottom: 8px; line-height: 1.45;">{{ post.caption|truncatechars:95 }}</p>
+                <small style="color: #a1a1aa;">Posted: {{ post.date }} • ♥ {{ post.likes }}</small>
             </label>
             {% endfor %}
         </div>
 
-        <div style="display: flex; gap: 16px; flex-wrap: wrap; align-items: flex-end; border-top: 1px solid rgba(255,255,255,0.1); padding-top: 20px;">
+        <h3 style="margin: 0 0 14px; font-size: 16px;">Audience & Budget Settings</h3>
+        <div class="targeting-grid">
             <div>
-                <label style="display: block; font-size: 13px; margin-bottom: 6px;">Budget per post (AMD)</label>
-                <input type="number" name="budget" value="5000" min="1000" step="500" style="padding: 10px; border-radius: 8px; border: 1px solid #333; background: #161324; color: #fff;">
+                <label style="display: block; font-size: 12.5px; color: #a1a1aa; margin-bottom: 6px;">Target Location</label>
+                <select name="location" class="ad-input">
+                    <option value="Armenia (Yerevan & Regions)">Armenia (All Regions)</option>
+                    <option value="Yerevan, Armenia">Yerevan Only</option>
+                    <option value="United States">United States</option>
+                    <option value="Europe">Europe</option>
+                    <option value="Worldwide">Worldwide</option>
+                </select>
             </div>
             <div>
-                <label style="display: block; font-size: 13px; margin-bottom: 6px;">Duration (Days)</label>
-                <input type="number" name="days" value="5" min="1" max="30" style="padding: 10px; border-radius: 8px; border: 1px solid #333; background: #161324; color: #fff;">
+                <label style="display: block; font-size: 12.5px; color: #a1a1aa; margin-bottom: 6px;">Age Range</label>
+                <select name="age_range" class="ad-input">
+                    <option value="18-65+">18 – 65+ (All Adults)</option>
+                    <option value="18-34">18 – 34 (Young Adults)</option>
+                    <option value="25-45">25 – 45 (Core Buyers)</option>
+                    <option value="35-60">35 – 60</option>
+                </select>
             </div>
-            <button type="submit" class="btn btn-primary">Launch Ads Now 🚀</button>
+            <div>
+                <label style="display: block; font-size: 12.5px; color: #a1a1aa; margin-bottom: 6px;">Campaign Objective</label>
+                <select name="objective" class="ad-input">
+                    <option value="engagement">Post Engagement & Likes</option>
+                    <option value="traffic">Profile & Website Visits</option>
+                    <option value="awareness">Brand Awareness & Reach</option>
+                    <option value="leads">Direct Messages / Leads</option>
+                </select>
+            </div>
+            <div>
+                <label style="display: block; font-size: 12.5px; color: #a1a1aa; margin-bottom: 6px;">Daily Budget per Post ($ USD)</label>
+                <input type="number" id="dailyBudget" name="budget" value="10" min="3" step="1" class="ad-input">
+            </div>
+            <div>
+                <label style="display: block; font-size: 12.5px; color: #a1a1aa; margin-bottom: 6px;">Duration (Days)</label>
+                <input type="number" id="adDays" name="days" value="5" min="1" max="30" class="ad-input">
+            </div>
+        </div>
+
+        <div class="summary-strip">
+            <div class="summary-metrics">
+                <div>
+                    <span>Selected Posts</span>
+                    <strong id="selectedCount">3</strong>
+                </div>
+                <div>
+                    <span>Total Ad Spend</span>
+                    <strong id="totalSpend">$150 USD</strong>
+                </div>
+                <div>
+                    <span>Estimated Reach</span>
+                    <strong id="estReach">4,500 – 11,200 people</strong>
+                </div>
+            </div>
+            <button type="submit" class="btn btn-primary btn-large">Launch Ads Now →</button>
         </div>
     </form>
 </section>
+
+<script>
+    function updateAdEstimate() {
+        const checked = document.querySelectorAll('.post-checkbox:checked').length;
+        const daily = parseFloat(document.getElementById('dailyBudget').value) || 0;
+        const days = parseInt(document.getElementById('adDays').value) || 1;
+        const total = checked * daily * days;
+        const minReach = Math.round(total * 30);
+        const maxReach = Math.round(total * 75);
+
+        document.getElementById('selectedCount').textContent = checked;
+        document.getElementById('totalSpend').textContent = '$' + total.toFixed(0) + ' USD';
+        document.getElementById('estReach').textContent = minReach.toLocaleString() + ' – ' + maxReach.toLocaleString() + ' people';
+    }
+
+    document.querySelectorAll('.post-checkbox').forEach(cb => cb.addEventListener('change', updateAdEstimate));
+    document.getElementById('dailyBudget').addEventListener('input', updateAdEstimate);
+    document.getElementById('adDays').addEventListener('input', updateAdEstimate);
+    updateAdEstimate();
+</script>
 {% endblock %}

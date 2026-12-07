@@ -1,3 +1,46 @@
 {% extends "base.html" %}
 {% block title %}Plans — PHYTON Admin{% endblock %}
-{% block content %}<section class="page-container"><div class="page-heading"><div><span class="section-label">ADMINISTRATION</span><h1>Subscription Plans</h1></div></div><div class="content-card">{% if plans %}<div class="table-responsive"><table><thead><tr><th>Plan</th><th>Price</th><th>Account Limit</th><th>Active</th><th></th></tr></thead><tbody>{% for plan in plans %}<tr><td>{{ plan.name }}</td><td>{{ plan.price }} USD</td><td>{{ plan.account_limit }}</td><td>{{ plan.active }}</td><td><a href="{% url 'admin_plan_edit' plan.id %}">Edit</a></td></tr>{% endfor %}</tbody></table></div>{% else %}<p class="empty-state">No plans found.</p>{% endif %}</div></section>{% endblock %}
+{% block content %}
+<section class="page-container">
+    <div class="page-heading" style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 16px;">
+        <div>
+            <span class="section-label">ADMINISTRATION</span>
+            <h1>Subscription Plans</h1>
+        </div>
+        <a href="/dashboard/" class="btn btn-outline">← Back to Dashboard</a>
+    </div>
+
+    <div class="content-card">
+        {% if plans %}
+        <div class="table-responsive">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Plan</th>
+                        <th>Price</th>
+                        <th>Account Limit</th>
+                        <th>Active</th>
+                        <th style="text-align: right;">Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                {% for plan in plans %}
+                    <tr>
+                        <td><strong>{{ plan.name }}</strong></td>
+                        <td>${{ plan.price }} USD</td>
+                        <td>{{ plan.account_limit }}</td>
+                        <td>{{ plan.active }}</td>
+                        <td style="text-align: right;">
+                            <a href="/admin/plans/{{ plan.id }}/edit/" class="btn btn-primary" style="padding: 6px 14px; font-size: 13px;">Edit</a>
+                        </td>
+                    </tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <p class="empty-state">No plans found.</p>
+        {% endif %}
+    </div>
+</section>
+{% endblock %}

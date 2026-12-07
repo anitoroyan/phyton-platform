@@ -1,19 +1,129 @@
-
 {% extends "base.html" %}
 {% block title %}Admin Dashboard — PHYTON{% endblock %}
+
+{% block extra_css %}
+<style>
+    .admin-actions-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+        gap: 18px;
+        margin-top: 20px;
+    }
+    .admin-action-btn {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 20px 22px;
+        border-radius: 16px;
+        background: rgba(255, 255, 255, 0.03);
+        border: 1px solid rgba(139, 92, 246, 0.25);
+        text-decoration: none;
+        color: #ffffff;
+        transition: all 0.22s ease;
+        box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
+    }
+    .admin-action-btn:hover {
+        background: linear-gradient(135deg, rgba(139, 92, 246, 0.18), rgba(91, 33, 182, 0.22));
+        border-color: rgba(167, 139, 250, 0.65);
+        transform: translateY(-3px);
+        box-shadow: 0 14px 32px rgba(124, 58, 237, 0.25);
+    }
+    .admin-action-left {
+        display: flex;
+        align-items: center;
+        gap: 15px;
+    }
+    .admin-action-icon {
+        width: 46px;
+        height: 46px;
+        border-radius: 12px;
+        background: rgba(139, 92, 246, 0.16);
+        border: 1px solid rgba(167, 139, 250, 0.35);
+        color: #c4b5fd;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 20px;
+        flex-shrink: 0;
+    }
+    .admin-action-text strong {
+        display: block;
+        font-size: 16px;
+        font-weight: 700;
+        color: #ffffff;
+        margin-bottom: 3px;
+    }
+    .admin-action-text small {
+        display: block;
+        font-size: 13px;
+        color: #a1a1aa;
+    }
+    .admin-action-badge {
+        padding: 7px 14px;
+        border-radius: 10px;
+        background: linear-gradient(135deg, #8b5cf6, #6d28d9);
+        color: #ffffff;
+        font-size: 13px;
+        font-weight: 600;
+        white-space: nowrap;
+    }
+</style>
+{% endblock %}
+
 {% block content %}
 <section class="page-container">
-    <div class="page-heading"><div><span class="section-label">ADMINISTRATION</span><h1>Admin Dashboard</h1><p>Platform overview.</p></div></div>
-    <div class="stats-grid">
-        <div class="stat-card"><span>Total Users</span><strong>{{ total_users|default:"0" }}</strong></div>
-        <div class="stat-card"><span>Total Clients</span><strong>{{ total_social_accounts|default:"0" }}</strong></div>
-        <div class="stat-card"><span>Total Campaigns</span><strong>{{ total_campaigns|default:"0" }}</strong></div>
+    <div class="page-heading">
+        <div>
+            <span class="section-label">ADMINISTRATION</span>
+            <h1>Admin Dashboard</h1>
+            <p>Platform overview.</p>
+        </div>
     </div>
+
+    <div class="stats-grid">
+        <div class="stat-card"><span>Total Users</span><strong>{{ total_users|default:users_count|default:"0" }}</strong></div>
+        <div class="stat-card"><span>Total Clients</span><strong>{{ clients_count|default:"0" }}</strong></div>
+        <div class="stat-card"><span>Total Campaigns</span><strong>{{ total_campaigns|default:campaigns_count|default:"0" }}</strong></div>
+    </div>
+
     <div class="content-card">
         <h2>Administration</h2>
-        <p><a href="/platform-admin/users/">Manage Users →</a></p>
-        <p><a href="/platform-admin/plans/">Manage Plans →</a></p>
-        <p><a href="/admin/">Django Admin →</a></p>
+        <p style="color: #a1a1aa; margin-top: 4px; font-size: 14px;">Select a section below to manage platform users, pricing plans, or system settings.</p>
+
+        <div class="admin-actions-grid">
+            <a href="/admin/users/" class="admin-action-btn">
+                <div class="admin-action-left">
+                    <div class="admin-action-icon">👥</div>
+                    <div class="admin-action-text">
+                        <strong>Manage Users</strong>
+                        <small>View, activate or suspend accounts</small>
+                    </div>
+                </div>
+                <span class="admin-action-badge">Open →</span>
+            </a>
+
+            <a href="/admin/plans/" class="admin-action-btn">
+                <div class="admin-action-left">
+                    <div class="admin-action-icon">💎</div>
+                    <div class="admin-action-text">
+                        <strong>Manage Plans</strong>
+                        <small>Edit subscription prices & limits</small>
+                    </div>
+                </div>
+                <span class="admin-action-badge">Edit →</span>
+            </a>
+
+            <a href="/admin/" class="admin-action-btn">
+                <div class="admin-action-left">
+                    <div class="admin-action-icon">⚙️</div>
+                    <div class="admin-action-text">
+                        <strong>Django Admin</strong>
+                        <small>Full database & system controls</small>
+                    </div>
+                </div>
+                <span class="admin-action-badge">Panel →</span>
+            </a>
+        </div>
     </div>
 </section>
 {% endblock %}

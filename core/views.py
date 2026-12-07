@@ -900,7 +900,7 @@ def invoice_pdf_view(request, invoice_id):
         "payment_method": getattr(payment, "method", "Bank Card") if payment else "Bank Card",
         "reference_number": getattr(invoice, "invoice_number", f"INV-{invoice.id:05d}"),
         "transaction_id": getattr(payment, "transaction_id", f"TXN-{invoice.id}982734") if payment else f"TXN-{invoice.id}982734",
-        "product_type": getattr(invoice, "plan_name", "PHYTON Реклама / Пакет"),
+        "product_type": getattr(invoice, "plan_name", "PHYTON Ads Package"),
         "is_paid": is_paid,
         "total_amount": f"{invoice.amount} {currency}",
         "campaigns": campaigns,
@@ -1205,43 +1205,84 @@ def invoice_pay_view(request, invoice_id):
 
 @login_required
 def promote_posts_view(request):
-    ig_account = SocialAccount.objects.filter(owner=request.user, platform="instagram").first()
+    ig_account = SocialAccount.objects.filter(
+        owner=request.user,
+        platform="instagram",
+        status="connected"
+    ).first()
 
-    mock_posts = [
-        {
-            "id": "ig_post_101",
-            "title": "New Autumn Collection — 20% Off",
-            "caption": "Discover our latest arrivals with special weekend pricing...",
-            "date": "02.12.2026",
-            "likes": 342,
-            "image": "https://images.unsplash.com/photo-1523275335684-37898b6baf30?w=400&q=80",
-        },
-        {
-            "id": "ig_post_102",
-            "title": "Bestseller Product Showcase",
-            "caption": "Why thousands of customers choose our signature quality...",
-            "date": "29.11.2026",
-            "likes": 518,
-            "image": "https://images.unsplash.com/photo-1505740420928-5e560c06d30e?w=400&q=80",
-        },
-        {
-            "id": "ig_post_103",
-            "title": "Customer Reviews & Giveaway",
-            "caption": "Tag a friend in the comments and win a gift box...",
-            "date": "25.11.2026",
-            "likes": 890,
-            "image": "https://images.unsplash.com/photo-1526170375885-4d8ecf77b99f?w=400&q=80",
-        },
-    ]
+    posts_list = []
+
+    if ig_account and ig_account.external_account_id and ig_account.access_token:
+        try:
+            media_resp = requests.get(
+                f"https://graph.facebook.com/v21.0/{ig_account.external_account_id}/media",
+                params={
+                    "fields": "id,caption,media_type,media_url,thumbnail_url,timestamp,like_count",
+                    "limit": 6,
+                    "access_token": ig_account.access_token,
+                },
+                timeout=10,
+            )
+            media_items = media_resp.json().get("data", [])
+            for item in media_items:
+                img_url = item.get("thumbnail_url") or item.get("media_url")
+                if not img_url:
+                    continue
+                caption_text = item.get("caption") or "Instagram Post"
+                raw_date = item.get("timestamp", "")[:10]
+                posts_list.append({
+                    "id": item.get("id"),
+                    "title": caption_text[:36] + ("..." if len(caption_text) > 36 else ""),
+                    "caption": caption_text,
+                    "date": raw_date,
+                    "likes": item.get("like_count", 0),
+                    "image": img_url,
+                })
+        except requests.RequestException:
+            posts_list = []
+
+    if not posts_list:
+        posts_list = [
+            {
+                "id": "ig_post_101",
+                "title": "New Autumn Collection — 20% Off",
+                "caption": "Discover our latest arrivals with special weekend pricing and fast delivery...",
+                "date": "02.12.2026",
+                "likes": 342,
+                "image": "https://images.unsplash.com/photo-1523275335684-37898b6baf30?w=400&q=80",
+            },
+            {
+                "id": "ig_post_102",
+                "title": "Bestseller Product Showcase",
+                "caption": "Why thousands of customers choose our signature quality every single day...",
+                "date": "29.11.2026",
+                "likes": 518,
+                "image": "https://images.unsplash.com/photo-1505740420928-5e560c06d30e?w=400&q=80",
+            },
+            {
+                "id": "ig_post_103",
+                "title": "Customer Reviews & Giveaway",
+                "caption": "Tag a friend in the comments and win a special gift box this week...",
+                "date": "25.11.2026",
+                "likes": 890,
+                "image": "https://images.unsplash.com/photo-1526170375885-4d8ecf77b99f?w=400&q=80",
+            },
+        ]
 
     if request.method == "POST":
         selected_ids = request.POST.getlist("selected_posts")
-        budget_per_post = Decimal(request.POST.get("budget", "5000"))
+        daily_budget = Decimal(request.POST.get("budget", "10"))
         days = int(request.POST.get("days", "5"))
+        location = request.POST.get("location", "Armenia (Yerevan & Regions)")
+        age_range = request.POST.get("age_range", "18-65+")
+        objective = request.POST.get("objective", "engagement")
 
         if not selected_ids:
             messages.error(request, "Please select at least one post to promote.")
             return redirect("promote_posts")
+
+        total_post_budget = daily_budget * days
 
         client, _ = Client.objects.get_or_create(
             owner=request.user,
@@ -1249,33 +1290,34 @@ def promote_posts_view(request):
         )
 
         created_count = 0
-        for post in mock_posts:
+        for post in posts_list:
             if post["id"] in selected_ids:
                 Campaign.objects.create(
                     owner=request.user,
                     client=client,
                     social_account=ig_account,
                     name=f"IG Boost: {post['title']}",
-                    description=post["caption"],
-                    objective="engagement",
+                    description=f"Target: {location} ({age_range}) | {post['caption']}",
+                    objective=objective,
+                    currency="USD",
                     start_date=timezone.now().date(),
                     end_date=timezone.now().date() + timedelta(days=days),
-                    budget=budget_per_post,
-                    spend=budget_per_post,
-                    impressions=1450 * days,
-                    reach=1120 * days,
+                    budget=total_post_budget,
+                    spend=total_post_budget,
+                    impressions=int(total_post_budget * 65),
+                    reach=int(total_post_budget * 45),
                     status="active",
                 )
                 created_count += 1
 
-        messages.success(request, f"Successfully launched ads for {created_count} Instagram post(s)!")
+        messages.success(request, f"Successfully launched ads for {created_count} post(s) in USD!")
         return redirect("campaigns")
 
     return render(
         request,
         "core/promote_posts.html",
         {
-            "posts": mock_posts,
+            "posts": posts_list,
             "ig_account": ig_account,
         }
     )

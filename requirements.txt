@@ -11,3 +11,4 @@ requests>=2.32
 xhtml2pdf
 jinja2
 xhtml2pdf
+django-anymail[brevo]

@@ -50,6 +50,23 @@ class Profile(models.Model):
     phone = models.CharField(max_length=30, blank=True)
     created_at = models.DateTimeField(auto_now_add=True)
 
+    @property
+    def is_subscription_valid(self):
+        if not self.subscription_active:
+            return False
+        if self.subscription_end and self.subscription_end < timezone.now().date():
+            self.subscription_active = False
+            self.save(update_fields=["subscription_active"])
+            return False
+        return True
+
+    @property
+    def days_remaining(self):
+        if not self.is_subscription_valid or not self.subscription_end:
+            return 0
+        delta = (self.subscription_end - timezone.now().date()).days
+        return max(0, delta)
+
     def __str__(self):
         return self.user.username
 
@@ -58,7 +75,7 @@ class SubscriptionPlan(models.Model):
     code = models.CharField(max_length=10, unique=True)
     name = models.CharField(max_length=50)
     price = models.DecimalField(max_digits=12, decimal_places=2)
-    currency = models.CharField(max_length=10, default="AMD")
+    currency = models.CharField(max_length=10, default="USD")
     account_limit = models.PositiveIntegerField(default=3)
     team_management = models.BooleanField(default=False)
     active = models.BooleanField(default=True)
@@ -180,7 +197,7 @@ class Campaign(models.Model):
     start_date = models.DateField()
     end_date = models.DateField()
     budget = models.DecimalField(max_digits=12, decimal_places=2, default=0)
-    currency = models.CharField(max_length=10, default="AMD")
+    currency = models.CharField(max_length=10, default="USD")
     status = models.CharField(
         max_length=20,
         choices=STATUS_CHOICES,
@@ -292,7 +309,7 @@ class PaymentRecord(models.Model):
         related_name="payment_records"
     )
     amount = models.DecimalField(max_digits=12, decimal_places=2)
-    currency = models.CharField(max_length=10, default="AMD")
+    currency = models.CharField(max_length=10, default="USD")
     description = models.CharField(max_length=255)
     provider = models.CharField(max_length=100, blank=True)
     provider_reference = models.CharField(max_length=255, blank=True)
@@ -339,7 +356,7 @@ class Invoice(models.Model):
     description = models.CharField(max_length=255)
     plan_name = models.CharField(max_length=50)
     amount = models.DecimalField(max_digits=12, decimal_places=2)
-    currency = models.CharField(max_length=10, default="AMD")
+    currency = models.CharField(max_length=10, default="USD")
     status = models.CharField(
         max_length=20,
         choices=STATUS_CHOICES,

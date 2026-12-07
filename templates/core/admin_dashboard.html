@@ -1,4 +1,4 @@
-{% extends "base.html" %}
+{% extends "core/base.html" %}
 {% block title %}Admin Dashboard — PHYTON{% endblock %}
 
 {% block extra_css %}
@@ -81,9 +81,9 @@
     </div>
 
     <div class="stats-grid">
-        <div class="stat-card"><span>Total Users</span><strong>{{ total_users|default:users_count|default:"0" }}</strong></div>
-        <div class="stat-card"><span>Total Clients</span><strong>{{ clients_count|default:"0" }}</strong></div>
-        <div class="stat-card"><span>Total Campaigns</span><strong>{{ total_campaigns|default:campaigns_count|default:"0" }}</strong></div>
+        <div class="stat-card"><span>Total Users</span><strong>{{ total_users|default:"0" }}</strong></div>
+        <div class="stat-card"><span>Total Social Accounts</span><strong>{{ total_social_accounts|default:"0" }}</strong></div>
+        <div class="stat-card"><span>Total Campaigns</span><strong>{{ total_campaigns|default:"0" }}</strong></div>
     </div>
 
     <div class="content-card">
@@ -91,7 +91,7 @@
         <p style="color: #a1a1aa; margin-top: 4px; font-size: 14px;">Select a section below to manage platform users, pricing plans, or system settings.</p>
 
         <div class="admin-actions-grid">
-            <a href="/admin/users/" class="admin-action-btn">
+            <a href="{% url 'admin_users' %}" class="admin-action-btn">
                 <div class="admin-action-left">
                     <div class="admin-action-icon">👥</div>
                     <div class="admin-action-text">
@@ -102,7 +102,7 @@
                 <span class="admin-action-badge">Open →</span>
             </a>
 
-            <a href="/admin/plans/" class="admin-action-btn">
+            <a href="{% url 'admin_plans' %}" class="admin-action-btn">
                 <div class="admin-action-left">
                     <div class="admin-action-icon">💎</div>
                     <div class="admin-action-text">

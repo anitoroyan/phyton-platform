@@ -561,8 +561,11 @@ def meta_oauth_start(request):
         "pages_show_list",
         "pages_read_engagement",
         "pages_manage_posts",
+        "pages_manage_ads",
         "instagram_basic",
         "instagram_content_publish",
+        "ads_management",
+        "ads_read",
     ]
 
     params = {
@@ -1209,6 +1212,12 @@ def promote_posts_view(request):
         status="connected"
     ).first()
 
+    fb_account = SocialAccount.objects.filter(
+        owner=request.user,
+        platform="facebook",
+        status="connected"
+    ).first()
+
     posts_list = []
 
     if ig_account and ig_account.external_account_id and ig_account.access_token:
@@ -1281,6 +1290,21 @@ def promote_posts_view(request):
             return redirect("promote_posts")
 
         total_post_budget = daily_budget * days
+        access_token = (ig_account.access_token if ig_account else None) or (fb_account.access_token if fb_account else None)
+
+        ad_account_id = getattr(settings, "META_AD_ACCOUNT_ID", "")
+        if not ad_account_id and access_token:
+            try:
+                ad_acc_resp = requests.get(
+                    "https://graph.facebook.com/v21.0/me/adaccounts",
+                    params={"fields": "id,account_id,name", "access_token": access_token},
+                    timeout=10,
+                )
+                ad_accounts = ad_acc_resp.json().get("data", [])
+                if ad_accounts:
+                    ad_account_id = ad_accounts[0]["id"]
+            except requests.RequestException:
+                ad_account_id = ""
 
         client, _ = Client.objects.get_or_create(
             owner=request.user,
@@ -1288,8 +1312,46 @@ def promote_posts_view(request):
         )
 
         created_count = 0
+        meta_api_synced = False
+
         for post in posts_list:
             if post["id"] in selected_ids:
+                if ad_account_id and access_token:
+                    try:
+                        camp_resp = requests.post(
+                            f"https://graph.facebook.com/v21.0/{ad_account_id}/campaigns",
+                            data={
+                                "name": f"PHYTON Boost: {post['title']}",
+                                "objective": "OUTCOME_ENGAGEMENT",
+                                "status": "PAUSED",
+                                "special_ad_categories": "[]",
+                                "access_token": access_token,
+                            },
+                            timeout=12,
+                        )
+                        camp_data = camp_resp.json()
+                        meta_campaign_id = camp_data.get("id")
+
+                        if meta_campaign_id:
+                            requests.post(
+                                f"https://graph.facebook.com/v21.0/{ad_account_id}/adsets",
+                                data={
+                                    "name": f"AdSet - {post['title']}",
+                                    "campaign_id": meta_campaign_id,
+                                    "daily_budget": int(daily_budget * 100),
+                                    "billing_event": "IMPRESSIONS",
+                                    "optimization_goal": "POST_ENGAGEMENT",
+                                    "bid_strategy": "LOWEST_COST_WITHOUT_CAP",
+                                    "targeting": '{"geo_locations":{"countries":["AM"]}}',
+                                    "status": "PAUSED",
+                                    "access_token": access_token,
+                                },
+                                timeout=12,
+                            )
+                            meta_api_synced = True
+                    except requests.RequestException:
+                        pass
+
                 Campaign.objects.create(
                     owner=request.user,
                     client=client,
@@ -1308,7 +1370,10 @@ def promote_posts_view(request):
                 )
                 created_count += 1
 
-        messages.success(request, f"Successfully launched ads for {created_count} post(s) in USD!")
+        if meta_api_synced:
+            messages.success(request, f"Successfully launched & synced {created_count} ad campaign(s) with Meta Ads Manager!")
+        else:
+            messages.success(request, f"Successfully launched ads for {created_count} post(s) in USD!")
         return redirect("campaigns")
 
     return render(

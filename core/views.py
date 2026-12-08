@@ -557,6 +557,7 @@ def meta_oauth_start(request):
     scopes = [
         "public_profile",
         "email",
+        "business_management",
         "pages_show_list",
         "pages_read_engagement",
         "pages_manage_posts",
@@ -658,29 +659,47 @@ def meta_oauth_callback(request):
             },
             timeout=15,
         )
-        pages_data = pages_resp.json().get("data", [])
+        pages_json = pages_resp.json()
+        pages_data = pages_json.get("data", [])
+
+        if not pages_data:
+            biz_resp = requests.get(
+                "https://graph.facebook.com/v21.0/me/businesses",
+                params={
+                    "fields": "owned_pages{id,name,access_token,instagram_business_account{id,username,name}},client_pages{id,name,access_token,instagram_business_account{id,username,name}}",
+                    "access_token": user_token,
+                },
+                timeout=15,
+            )
+            for biz in biz_resp.json().get("data", []):
+                pages_data.extend(biz.get("owned_pages", {}).get("data", []))
+                pages_data.extend(biz.get("client_pages", {}).get("data", []))
 
         connected_count = 0
+        seen_ids = set()
 
         for page in pages_data:
             page_id = page.get("id")
+            if not page_id or page_id in seen_ids:
+                continue
+            seen_ids.add(page_id)
+
             page_name = page.get("name", "Facebook Page")
             page_token = page.get("access_token", user_token)
 
-            if page_id:
-                SocialAccount.objects.update_or_create(
-                    owner=request.user,
-                    platform="facebook",
-                    external_account_id=page_id,
-                    defaults={
-                        "account_name": page_name,
-                        "access_token": page_token,
-                        "token_expires_at": expires_at,
-                        "status": "connected",
-                        "connected_at": timezone.now(),
-                    },
-                )
-                connected_count += 1
+            SocialAccount.objects.update_or_create(
+                owner=request.user,
+                platform="facebook",
+                external_account_id=page_id,
+                defaults={
+                    "account_name": page_name,
+                    "access_token": page_token,
+                    "token_expires_at": expires_at,
+                    "status": "connected",
+                    "connected_at": timezone.now(),
+                },
+            )
+            connected_count += 1
 
             ig_account = page.get("instagram_business_account")
             if ig_account and ig_account.get("id"):
@@ -701,31 +720,10 @@ def meta_oauth_callback(request):
                 connected_count += 1
 
         if connected_count == 0:
-            me_resp = requests.get(
-                "https://graph.facebook.com/v21.0/me",
-                params={"fields": "id,name", "access_token": user_token},
-                timeout=15,
-            )
-            me_data = me_resp.json()
-            if me_data.get("id"):
-                SocialAccount.objects.update_or_create(
-                    owner=request.user,
-                    platform="facebook",
-                    external_account_id=me_data["id"],
-                    defaults={
-                        "account_name": me_data.get("name", "Facebook Account"),
-                        "access_token": user_token,
-                        "token_expires_at": expires_at,
-                        "status": "connected",
-                        "connected_at": timezone.now(),
-                    },
-                )
-                connected_count += 1
-
-        messages.success(
-            request,
-            f"Successfully connected {connected_count} Meta account(s)."
-        )
+            err_msg = pages_json.get("error", {}).get("message", "No Facebook Pages or Instagram Business accounts were returned.")
+            messages.warning(request, f"Connected to Facebook, but no Pages found: {err_msg}")
+        else:
+            messages.success(request, f"Successfully connected {connected_count} Meta account(s).")
     except requests.RequestException:
         messages.error(request, "Network error while communicating with Meta API.")
 

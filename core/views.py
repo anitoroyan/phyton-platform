@@ -1300,7 +1300,7 @@ def promote_posts_view(request):
             try:
                 ad_acc_resp = requests.get(
                     "https://graph.facebook.com/v21.0/me/adaccounts",
-                    params={"fields": "id,account_id,name", "access_token": ads_token},
+                    params={"fields": "id,account_id,name,currency", "access_token": ads_token},
                     timeout=10,
                 )
                 ad_acc_json = ad_acc_resp.json()
@@ -1308,7 +1308,7 @@ def promote_posts_view(request):
                 if ad_accounts:
                     ad_account_id = ad_accounts[0]["id"]
                 else:
-                    meta_error = ad_acc_json.get("error", {}).get("message", "No Ad Account found for this user.")
+                    meta_error = ad_acc_json.get("error", {}).get("message", "No Ad Account found.")
             except requests.RequestException as exc:
                 meta_error = str(exc)
 
@@ -1331,6 +1331,8 @@ def promote_posts_view(request):
                                 "objective": "OUTCOME_ENGAGEMENT",
                                 "status": "PAUSED",
                                 "special_ad_categories": "[]",
+                                "daily_budget": int(max(daily_budget, Decimal("10")) * 100),
+                                "bid_strategy": "LOWEST_COST_WITHOUT_CAP",
                                 "access_token": ads_token,
                             },
                             timeout=12,
@@ -1339,24 +1341,29 @@ def promote_posts_view(request):
                         meta_campaign_id = camp_data.get("id")
 
                         if meta_campaign_id:
-                            requests.post(
+                            adset_resp = requests.post(
                                 f"https://graph.facebook.com/v21.0/{ad_account_id}/adsets",
                                 data={
                                     "name": f"AdSet - {post['title']}",
                                     "campaign_id": meta_campaign_id,
-                                    "daily_budget": int(daily_budget * 100),
                                     "billing_event": "IMPRESSIONS",
                                     "optimization_goal": "POST_ENGAGEMENT",
-                                    "bid_strategy": "LOWEST_COST_WITHOUT_CAP",
+                                    "destination_type": "ON_POST",
                                     "targeting": '{"geo_locations":{"countries":["AM"]}}',
                                     "status": "PAUSED",
                                     "access_token": ads_token,
                                 },
                                 timeout=12,
                             )
-                            meta_api_synced = True
+                            adset_data = adset_resp.json()
+                            if adset_data.get("id"):
+                                meta_api_synced = True
+                            else:
+                                err = adset_data.get("error", {})
+                                meta_error = f"AdSet: {err.get('error_user_msg') or err.get('message')}"
                         else:
-                            meta_error = camp_data.get("error", {}).get("message", str(camp_data))
+                            err = camp_data.get("error", {})
+                            meta_error = f"Campaign: {err.get('error_user_msg') or err.get('message')}"
                     except requests.RequestException as exc:
                         meta_error = str(exc)
 

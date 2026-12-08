@@ -646,6 +646,8 @@ def meta_oauth_callback(request):
         )
         long_data = long_resp.json()
         user_token = long_data.get("access_token", short_token)
+        request.session["meta_user_token"] = user_token
+
         expires_in = long_data.get("expires_in")
         expires_at = (
             timezone.now() + timedelta(seconds=int(expires_in))
@@ -1289,21 +1291,26 @@ def promote_posts_view(request):
             return redirect("promote_posts")
 
         total_post_budget = daily_budget * days
-        access_token = (ig_account.access_token if ig_account else None) or (fb_account.access_token if fb_account else None)
+        ads_token = request.session.get("meta_user_token") or (fb_account.access_token if fb_account else None) or (ig_account.access_token if ig_account else None)
 
         ad_account_id = getattr(settings, "META_AD_ACCOUNT_ID", "")
-        if not ad_account_id and access_token:
+        meta_error = ""
+
+        if not ad_account_id and ads_token:
             try:
                 ad_acc_resp = requests.get(
                     "https://graph.facebook.com/v21.0/me/adaccounts",
-                    params={"fields": "id,account_id,name", "access_token": access_token},
+                    params={"fields": "id,account_id,name", "access_token": ads_token},
                     timeout=10,
                 )
-                ad_accounts = ad_acc_resp.json().get("data", [])
+                ad_acc_json = ad_acc_resp.json()
+                ad_accounts = ad_acc_json.get("data", [])
                 if ad_accounts:
                     ad_account_id = ad_accounts[0]["id"]
-            except requests.RequestException:
-                ad_account_id = ""
+                else:
+                    meta_error = ad_acc_json.get("error", {}).get("message", "No Ad Account found for this user.")
+            except requests.RequestException as exc:
+                meta_error = str(exc)
 
         client, _ = Client.objects.get_or_create(
             owner=request.user,
@@ -1315,7 +1322,7 @@ def promote_posts_view(request):
 
         for post in posts_list:
             if post["id"] in selected_ids:
-                if ad_account_id and access_token:
+                if ad_account_id and ads_token:
                     try:
                         camp_resp = requests.post(
                             f"https://graph.facebook.com/v21.0/{ad_account_id}/campaigns",
@@ -1324,7 +1331,7 @@ def promote_posts_view(request):
                                 "objective": "OUTCOME_ENGAGEMENT",
                                 "status": "PAUSED",
                                 "special_ad_categories": "[]",
-                                "access_token": access_token,
+                                "access_token": ads_token,
                             },
                             timeout=12,
                         )
@@ -1343,13 +1350,15 @@ def promote_posts_view(request):
                                     "bid_strategy": "LOWEST_COST_WITHOUT_CAP",
                                     "targeting": '{"geo_locations":{"countries":["AM"]}}',
                                     "status": "PAUSED",
-                                    "access_token": access_token,
+                                    "access_token": ads_token,
                                 },
                                 timeout=12,
                             )
                             meta_api_synced = True
-                    except requests.RequestException:
-                        pass
+                        else:
+                            meta_error = camp_data.get("error", {}).get("message", str(camp_data))
+                    except requests.RequestException as exc:
+                        meta_error = str(exc)
 
                 Campaign.objects.create(
                     owner=request.user,
@@ -1371,6 +1380,8 @@ def promote_posts_view(request):
 
         if meta_api_synced:
             messages.success(request, f"Successfully launched & synced {created_count} ad campaign(s) with Meta Ads Manager!")
+        elif meta_error:
+            messages.warning(request, f"Campaign saved locally, Meta Ads API note: {meta_error}")
         else:
             messages.success(request, f"Successfully launched ads for {created_count} post(s) in USD!")
         return redirect("campaigns")

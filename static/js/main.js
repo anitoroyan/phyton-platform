@@ -162,23 +162,42 @@
         const style = document.createElement("style");
         style.id = "phyton-lang-styles";
         style.textContent = `
+            .main-nav a,
+            .header-actions .btn,
+            .header-actions button {
+                white-space: nowrap !important;
+            }
+            html[data-phyton-lang="hy"] .main-nav,
+            html[data-phyton-lang="ru"] .main-nav {
+                gap: 16px !important;
+            }
+            html[data-phyton-lang="hy"] .main-nav a,
+            html[data-phyton-lang="ru"] .main-nav a {
+                font-size: 13.5px !important;
+            }
+            html[data-phyton-lang="hy"] .header-actions .btn,
+            html[data-phyton-lang="ru"] .header-actions .btn {
+                font-size: 13px !important;
+                padding: 8px 14px !important;
+            }
             .phyton-lang-box {
                 display: inline-flex;
                 align-items: center;
-                gap: 4px;
+                gap: 3px;
                 background: rgba(255, 255, 255, 0.06);
                 border: 1px solid rgba(255, 255, 255, 0.14);
-                padding: 4px;
+                padding: 3px;
                 border-radius: 10px;
-                margin-right: 10px;
+                margin-right: 6px;
+                flex-shrink: 0;
             }
             .phyton-lang-btn {
                 background: transparent;
                 border: none;
                 color: #a1a1aa;
-                font-size: 12px;
+                font-size: 11.5px;
                 font-weight: 700;
-                padding: 5px 9px;
+                padding: 5px 8px;
                 border-radius: 7px;
                 cursor: pointer;
                 transition: 0.2s;
@@ -242,6 +261,7 @@
 
     function applyLanguage(lang) {
         localStorage.setItem("phyton_site_lang", lang);
+        document.documentElement.setAttribute("data-phyton-lang", lang);
 
         document.querySelectorAll(".phyton-lang-btn").forEach(btn => {
             btn.classList.toggle("active", btn.dataset.lang === lang);

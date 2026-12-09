@@ -215,7 +215,7 @@
             .phyton-lang-btn:hover { color: #ffffff; }
             .phyton-lang-btn.active { background: #7c3aed; color: #ffffff; }
 
-            /* Persistent Left Sidebar matching Dashboard exactly */
+            /* Identical Sidebar across Dashboard and all inner pages */
             .phyton-app-layout {
                 display: flex;
                 align-items: stretch;
@@ -225,11 +225,11 @@
                 padding: 0;
             }
             .phyton-persistent-sidebar {
-                width: 215px;
+                width: 168px;
                 flex-shrink: 0;
                 background: #0d0a16;
                 border-right: 1px solid rgba(255, 255, 255, 0.06);
-                padding: 20px 10px;
+                padding: 16px 8px;
                 display: flex;
                 flex-direction: column;
                 gap: 4px;
@@ -237,14 +237,14 @@
             .phyton-persistent-sidebar a {
                 display: flex;
                 align-items: center;
-                gap: 9px;
-                padding: 9px 12px;
+                gap: 8px;
+                padding: 8px 10px;
                 border-radius: 8px;
                 color: #9ca3af;
                 text-decoration: none;
-                font-size: 13px;
+                font-size: 12px;
                 font-weight: 500;
-                line-height: 1.35;
+                line-height: 1.3;
                 transition: all 0.15s ease;
             }
             .phyton-persistent-sidebar a:hover {
@@ -252,14 +252,14 @@
                 background: rgba(255, 255, 255, 0.04);
             }
             .phyton-persistent-sidebar a.active {
-                background: rgba(124, 58, 237, 0.18);
+                background: rgba(124, 58, 237, 0.22);
                 color: #c4b5fd;
                 font-weight: 600;
             }
             .phyton-app-main {
                 flex: 1;
                 min-width: 0;
-                padding: 28px 36px 60px;
+                padding: 24px 32px 60px;
             }
             @media (max-width: 900px) {
                 .phyton-app-layout {
@@ -292,16 +292,32 @@
         const mainContent = document.querySelector(".main-content");
         if (!mainContent) return;
 
-        // Եթե տվյալ էջն արդեն ունի իր սեփական sidebar-ը (օրինակ՝ dashboard-ը), երկրորդը չենք սարքում
-        if (mainContent.querySelector("aside, .sidebar, .dashboard-sidebar") || document.querySelector(".phyton-persistent-sidebar")) {
+        // Եթե Dashboard-ի վրա ենք, պահպանում ենք նրա թվերը (օրինակ՝ (2), (1), (8)) մյուս էջերի համար
+        const existingSidebar = mainContent.querySelector("aside, .sidebar, .dashboard-sidebar");
+        if (existingSidebar) {
+            const counts = {};
+            existingSidebar.querySelectorAll("a").forEach(a => {
+                const match = a.textContent.match(/(Social Accounts|Clients|Campaigns)\s*\((\d+)\)/);
+                if (match) counts[match[1]] = match[2];
+            });
+            if (Object.keys(counts).length > 0) {
+                localStorage.setItem("phyton_nav_counts", JSON.stringify(counts));
+            }
             return;
         }
 
+        if (document.querySelector(".phyton-persistent-sidebar")) return;
+
+        let savedCounts = {};
+        try {
+            savedCounts = JSON.parse(localStorage.getItem("phyton_nav_counts") || "{}");
+        } catch (e) {}
+
         const navItems = [
             { href: "/dashboard/", icon: "▦", label: "Overview" },
-            { href: "/social-accounts/", icon: "◎", label: "Social Accounts" },
-            { href: "/clients/", icon: "♙", label: "Clients" },
-            { href: "/campaigns/", icon: "✦", label: "Campaigns" },
+            { href: "/social-accounts/", icon: "◎", label: "Social Accounts", countKey: "Social Accounts" },
+            { href: "/clients/", icon: "♙", label: "Clients", countKey: "Clients" },
+            { href: "/campaigns/", icon: "✦", label: "Campaigns", countKey: "Campaigns" },
             { href: "/promote-posts/", icon: "↗", label: "Promote Posts" },
             { href: "/analytics/", icon: "▤", label: "Analytics" },
             { href: "/packages/", icon: "◈", label: "Packages" },
@@ -321,7 +337,8 @@
             if (path.startsWith(item.href)) {
                 a.className = "active";
             }
-            a.textContent = `${item.icon} ${item.label}`;
+            const countSuffix = item.countKey && savedCounts[item.countKey] !== undefined ? ` (${savedCounts[item.countKey]})` : "";
+            a.textContent = `${item.icon} ${item.label}${countSuffix}`;
             aside.appendChild(a);
         });
 

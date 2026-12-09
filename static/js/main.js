@@ -215,52 +215,51 @@
             .phyton-lang-btn:hover { color: #ffffff; }
             .phyton-lang-btn.active { background: #7c3aed; color: #ffffff; }
 
-            /* Persistent Left Sidebar for Inner App Pages */
+            /* Persistent Left Sidebar matching Dashboard exactly */
             .phyton-app-layout {
                 display: flex;
-                align-items: flex-start;
-                gap: 28px;
-                max-width: 1400px;
-                margin: 24px auto 60px;
-                padding: 0 24px;
+                align-items: stretch;
+                min-height: calc(100vh - 80px);
+                width: 100%;
+                margin: 0;
+                padding: 0;
             }
             .phyton-persistent-sidebar {
-                width: 240px;
+                width: 215px;
                 flex-shrink: 0;
-                background: rgba(20, 16, 34, 0.85);
-                border: 1px solid rgba(255, 255, 255, 0.08);
-                border-radius: 18px;
-                padding: 16px 12px;
+                background: #0d0a16;
+                border-right: 1px solid rgba(255, 255, 255, 0.06);
+                padding: 20px 10px;
                 display: flex;
                 flex-direction: column;
-                gap: 6px;
-                position: sticky;
-                top: 24px;
+                gap: 4px;
             }
             .phyton-persistent-sidebar a {
                 display: flex;
                 align-items: center;
-                gap: 10px;
-                padding: 11px 14px;
-                border-radius: 11px;
-                color: #a1a1aa;
+                gap: 9px;
+                padding: 9px 12px;
+                border-radius: 8px;
+                color: #9ca3af;
                 text-decoration: none;
-                font-size: 14px;
+                font-size: 13px;
                 font-weight: 500;
-                transition: all 0.2s ease;
+                line-height: 1.35;
+                transition: all 0.15s ease;
             }
             .phyton-persistent-sidebar a:hover {
                 color: #ffffff;
-                background: rgba(255, 255, 255, 0.06);
+                background: rgba(255, 255, 255, 0.04);
             }
             .phyton-persistent-sidebar a.active {
-                background: linear-gradient(135deg, rgba(124, 58, 237, 0.28), rgba(139, 92, 246, 0.16));
-                color: #ffffff;
-                border: 1px solid rgba(167, 139, 250, 0.35);
+                background: rgba(124, 58, 237, 0.18);
+                color: #c4b5fd;
+                font-weight: 600;
             }
             .phyton-app-main {
                 flex: 1;
                 min-width: 0;
+                padding: 28px 36px 60px;
             }
             @media (max-width: 900px) {
                 .phyton-app-layout {
@@ -268,12 +267,17 @@
                 }
                 .phyton-persistent-sidebar {
                     width: 100%;
-                    position: static;
+                    border-right: none;
+                    border-bottom: 1px solid rgba(255, 255, 255, 0.06);
                     flex-direction: row;
                     overflow-x: auto;
+                    padding: 10px;
                 }
                 .phyton-persistent-sidebar a {
                     white-space: nowrap;
+                }
+                .phyton-app-main {
+                    padding: 20px 16px;
                 }
             }
         `;

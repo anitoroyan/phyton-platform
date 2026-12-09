@@ -12,9 +12,57 @@
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 
     <link rel="stylesheet" href="{% static 'css/style.css' %}">
+    <style>
+        /* Հեռացնում ենք Google Translate-ի վերևի ստանդարտ գիծը */
+        .goog-te-banner-frame.skiptranslate,
+        .goog-te-gadget-icon,
+        #goog-gt-tt,
+        .VIpgJd-ZVi9od-ORHb-OEVmcd {
+            display: none !important;
+        }
+        body {
+            top: 0px !important;
+        }
+        /* Լեզուների կոճակների դիզայնը */
+        .lang-switcher {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            background: rgba(255, 255, 255, 0.06);
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            padding: 4px;
+            border-radius: 10px;
+            margin-right: 10px;
+        }
+        .lang-btn {
+            background: transparent;
+            border: none;
+            color: #a1a1aa;
+            font-size: 12px;
+            font-weight: 700;
+            padding: 5px 9px;
+            border-radius: 7px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+        .lang-btn:hover {
+            color: #ffffff;
+        }
+        .lang-btn.active {
+            background: #7c3aed;
+            color: #ffffff;
+        }
+        .mobile-lang-row {
+            display: flex;
+            gap: 8px;
+            padding: 10px 0;
+        }
+    </style>
     {% block extra_css %}{% endblock %}
 </head>
 <body>
+
+<div id="google_translate_element" style="display:none;"></div>
 
 <div class="site-shell">
 
@@ -35,6 +83,12 @@
         </nav>
 
         <div class="header-actions">
+            <div class="lang-switcher notranslate" translate="no">
+                <button type="button" class="lang-btn active" data-lang="en" onclick="changeSiteLanguage('en')">EN</button>
+                <button type="button" class="lang-btn" data-lang="hy" onclick="changeSiteLanguage('hy')">HY</button>
+                <button type="button" class="lang-btn" data-lang="ru" onclick="changeSiteLanguage('ru')">RU</button>
+            </div>
+
             {% if user.is_authenticated %}
                 <a href="/dashboard/" class="btn btn-outline">Dashboard</a>
                 <form action="/logout/" method="post" class="logout-form">
@@ -53,6 +107,12 @@
     </header>
 
     <nav class="mobile-nav" id="mobileNav">
+        <div class="mobile-lang-row notranslate" translate="no">
+            <button type="button" class="lang-btn active" data-lang="en" onclick="changeSiteLanguage('en')">EN</button>
+            <button type="button" class="lang-btn" data-lang="hy" onclick="changeSiteLanguage('hy')">HY</button>
+            <button type="button" class="lang-btn" data-lang="ru" onclick="changeSiteLanguage('ru')">RU</button>
+        </div>
+
         <a href="/">Home</a>
         <a href="/#features">Services</a>
         <a href="/#pricing">Packages</a>
@@ -122,6 +182,51 @@
 </div>
 
 <script src="{% static 'js/main.js' %}"></script>
+<script>
+    function googleTranslateElementInit() {
+        new google.translate.TranslateElement({
+            pageLanguage: 'en',
+            includedLanguages: 'en,hy,ru',
+            autoDisplay: false
+        }, 'google_translate_element');
+    }
+
+    function updateLangButtons(lang) {
+        document.querySelectorAll('.lang-btn').forEach(btn => {
+            btn.classList.toggle('active', btn.dataset.lang === lang);
+        });
+    }
+
+    function changeSiteLanguage(lang) {
+        localStorage.setItem('phyton_lang', lang);
+        updateLangButtons(lang);
+
+        if (lang === 'en') {
+            document.cookie = "googtrans=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/;";
+            document.cookie = "googtrans=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/; domain=." + window.location.hostname;
+            window.location.reload();
+            return;
+        }
+
+        const select = document.querySelector('.goog-te-combo');
+        if (select) {
+            select.value = lang;
+            select.dispatchEvent(new Event('change'));
+        } else {
+            document.cookie = `googtrans=/en/${lang}; path=/`;
+            window.location.reload();
+        }
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+        const savedLang = localStorage.getItem('phyton_lang') || 'en';
+        updateLangButtons(savedLang);
+        if (savedLang !== 'en') {
+            document.cookie = `googtrans=/en/${savedLang}; path=/`;
+        }
+    });
+</script>
+<script src="https://translate.google.com/translate_a/element.js?cb=googleTranslateElementInit"></script>
 {% block extra_js %}{% endblock %}
 </body>
 </html>

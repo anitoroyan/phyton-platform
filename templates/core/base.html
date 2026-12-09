@@ -191,6 +191,18 @@
         }, 'google_translate_element');
     }
 
+    function setGoogleCookie(lang) {
+        const host = window.location.hostname;
+        const val = lang === 'en' ? '' : `/en/${lang}`;
+        const exp = lang === 'en' ? 'Thu, 01 Jan 1970 00:00:00 UTC' : '';
+
+        document.cookie = `googtrans=${val}; ${exp ? 'expires=' + exp + ';' : ''} path=/`;
+        if (host && host !== 'localhost') {
+            document.cookie = `googtrans=${val}; ${exp ? 'expires=' + exp + ';' : ''} path=/; domain=${host}`;
+            document.cookie = `googtrans=${val}; ${exp ? 'expires=' + exp + ';' : ''} path=/; domain=.${host}`;
+        }
+    }
+
     function updateLangButtons(lang) {
         document.querySelectorAll('.lang-btn').forEach(btn => {
             btn.classList.toggle('active', btn.dataset.lang === lang);
@@ -200,29 +212,15 @@
     function changeSiteLanguage(lang) {
         localStorage.setItem('phyton_lang', lang);
         updateLangButtons(lang);
-
-        if (lang === 'en') {
-            document.cookie = "googtrans=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/;";
-            document.cookie = "googtrans=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/; domain=." + window.location.hostname;
-            window.location.reload();
-            return;
-        }
-
-        const select = document.querySelector('.goog-te-combo');
-        if (select) {
-            select.value = lang;
-            select.dispatchEvent(new Event('change'));
-        } else {
-            document.cookie = `googtrans=/en/${lang}; path=/`;
-            window.location.reload();
-        }
+        setGoogleCookie(lang);
+        window.location.reload();
     }
 
     document.addEventListener('DOMContentLoaded', () => {
         const savedLang = localStorage.getItem('phyton_lang') || 'en';
         updateLangButtons(savedLang);
         if (savedLang !== 'en') {
-            document.cookie = `googtrans=/en/${savedLang}; path=/`;
+            setGoogleCookie(savedLang);
         }
     });
 </script>

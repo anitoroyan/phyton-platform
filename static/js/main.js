@@ -215,7 +215,7 @@
             .phyton-lang-btn:hover { color: #ffffff; }
             .phyton-lang-btn.active { background: #7c3aed; color: #ffffff; }
 
-            /* Identical Sidebar across Dashboard and all inner pages */
+            /* Exact 1:1 Match with Screenshot 1 (Dashboard Sidebar: 240px width) */
             .phyton-app-layout {
                 display: flex;
                 align-items: stretch;
@@ -225,26 +225,28 @@
                 padding: 0;
             }
             .phyton-persistent-sidebar {
-                width: 168px;
+                width: 240px !important;
+                min-width: 240px !important;
+                max-width: 240px !important;
                 flex-shrink: 0;
                 background: #0d0a16;
                 border-right: 1px solid rgba(255, 255, 255, 0.06);
-                padding: 16px 8px;
+                padding: 20px 12px;
                 display: flex;
                 flex-direction: column;
-                gap: 4px;
+                gap: 6px;
             }
             .phyton-persistent-sidebar a {
                 display: flex;
                 align-items: center;
-                gap: 8px;
-                padding: 8px 10px;
-                border-radius: 8px;
+                gap: 10px;
+                padding: 10px 14px;
+                border-radius: 9px;
                 color: #9ca3af;
                 text-decoration: none;
-                font-size: 12px;
+                font-size: 13.5px;
                 font-weight: 500;
-                line-height: 1.3;
+                line-height: 1.35;
                 transition: all 0.15s ease;
             }
             .phyton-persistent-sidebar a:hover {
@@ -259,14 +261,16 @@
             .phyton-app-main {
                 flex: 1;
                 min-width: 0;
-                padding: 24px 32px 60px;
+                padding: 28px 36px 60px;
             }
             @media (max-width: 900px) {
                 .phyton-app-layout {
                     flex-direction: column;
                 }
                 .phyton-persistent-sidebar {
-                    width: 100%;
+                    width: 100% !important;
+                    min-width: 100% !important;
+                    max-width: 100% !important;
                     border-right: none;
                     border-bottom: 1px solid rgba(255, 255, 255, 0.06);
                     flex-direction: row;
@@ -292,7 +296,6 @@
         const mainContent = document.querySelector(".main-content");
         if (!mainContent) return;
 
-        // Եթե Dashboard-ի վրա ենք, պահպանում ենք նրա թվերը (օրինակ՝ (2), (1), (8)) մյուս էջերի համար
         const existingSidebar = mainContent.querySelector("aside, .sidebar, .dashboard-sidebar");
         if (existingSidebar) {
             const counts = {};

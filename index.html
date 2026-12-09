@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="hy">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -14,9 +14,26 @@
             text-align: center;
         }
         header {
-            padding: 25px;
+            padding: 25px 40px;
             font-size: 28px;
             font-weight: bold;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .lang-switch button {
+            background: rgba(255, 255, 255, 0.1);
+            color: white;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            padding: 6px 14px;
+            border-radius: 6px;
+            font-size: 14px;
+            cursor: pointer;
+            margin-left: 6px;
+        }
+        .lang-switch button.active {
+            background: #6366f1;
+            border-color: #6366f1;
         }
         main {
             padding: 100px 20px;
@@ -28,7 +45,7 @@
             font-size: 20px;
             color: #cbd5e1;
         }
-        button {
+        .cta-btn {
             background: #6366f1;
             color: white;
             border: none;
@@ -40,11 +57,38 @@
     </style>
 </head>
 <body>
-    <header>PHYTON Marketing</header>
+    <header>
+        <span>PHYTON Marketing</span>
+        <div class="lang-switch">
+            <button id="btn-hy" onclick="setLang('hy')">Հայերեն</button>
+            <button id="btn-ru" onclick="setLang('ru')">Русский</button>
+        </div>
+    </header>
     <main>
-        <h1>Welcome to PHYTON</h1>
-        <p>Your smart marketing platform</p>
-        <button>Get Started</button>
+        <h1 id="txt-title">Բարի գալուստ մեր կայք</h1>
+        <p id="txt-about">Մեր մասին</p>
+        <button class="cta-btn" id="txt-button">Գրանցվել</button>
     </main>
+
+    <script>
+        async function setLang(lang) {
+            localStorage.setItem('site_lang', lang);
+            document.getElementById('btn-hy').classList.toggle('active', lang === 'hy');
+            document.getElementById('btn-ru').classList.toggle('active', lang === 'ru');
+
+            try {
+                const response = await fetch(`languages/${lang}.json`);
+                const data = await response.json();
+                if (data.title) document.getElementById('txt-title').innerText = data.title;
+                if (data.about) document.getElementById('txt-about').innerText = data.about;
+                if (data.button) document.getElementById('txt-button').innerText = data.button;
+            } catch (e) {
+                console.error('Translation file not loaded:', e);
+            }
+        }
+
+        const savedLang = localStorage.getItem('site_lang') || 'hy';
+        setLang(savedLang);
+    </script>
 </body>
 </html>

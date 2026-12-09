@@ -246,16 +246,24 @@
             return;
         }
 
-        // Handle "Welcome back, Name" & "Social Accounts (2)" & "Campaigns (8)"
+        // Handle "Welcome back, Name"
         if (trimmed.startsWith("Welcome back,")) {
             const namePart = trimmed.replace("Welcome back,", "").trim();
             const prefix = lang === "hy" ? "Բարի վերադարձ," : "С возвращением,";
             node.nodeValue = orig.replace(trimmed, `${prefix} ${namePart}`);
             return;
         }
-        const countMatch = trimmed.match(/^(Social Accounts|Clients|Campaigns)\s*(\(\d+\))$/);
-        if (countMatch && DICTIONARY[countMatch[1]]) {
-            node.nodeValue = orig.replace(trimmed, `${DICTIONARY[countMatch[1]][lang]} ${countMatch[2]}`);
+
+        // Handle icons + text + optional count (e.g. "▦ Overview", "◎ Social Accounts (2)", "• NO ACTIVE PLAN")
+        const iconMatch = trimmed.match(/^([^\w\s]+)\s*(.+?)(\s*\(\d+\))?$/u);
+        if (iconMatch) {
+            const icon = iconMatch[1];
+            const phrase = iconMatch[2].trim();
+            const count = iconMatch[3] || "";
+            if (DICTIONARY[phrase] && DICTIONARY[phrase][lang]) {
+                node.nodeValue = orig.replace(trimmed, `${icon} ${DICTIONARY[phrase][lang]}${count}`);
+                return;
+            }
         }
     }
 

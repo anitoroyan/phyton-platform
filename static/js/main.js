@@ -1,42 +1,265 @@
+(function () {
+    const DICTIONARY = {
+        // Navigation & Header
+        "Home": { hy: "Գլխավոր", ru: "Главная" },
+        "Services": { hy: "Ծառայություններ", ru: "Услуги" },
+        "Packages": { hy: "Փաթեթներ", ru: "Пакеты" },
+        "About Us": { hy: "Մեր մասին", ru: "О нас" },
+        "Contact Us": { hy: "Կապ մեզ հետ", ru: "Контакты" },
+        "Dashboard": { hy: "Կառավարման վահանակ", ru: "Панель управления" },
+        "Log out": { hy: "Դուրս գալ", ru: "Выйти" },
+        "Log in": { hy: "Մուտք", ru: "Войти" },
+        "Get Started": { hy: "Սկսել", ru: "Начать" },
+        "Get Started →": { hy: "Սկսել →", ru: "Начать →" },
 
-document.addEventListener("DOMContentLoaded", function () {
-    const menuButton = document.getElementById("mobileMenuToggle");
-    const mobileNav = document.getElementById("mobileNav");
+        // Sidebar & Dashboard
+        "WORKSPACE": { hy: "ԱՇԽԱՏԱՏԱՐԱԾՔ", ru: "РАБОЧЕЕ ПРОСТРАНСТВО" },
+        "Overview": { hy: "Ընդհանուր տեսք", ru: "Обзор" },
+        "OVERVIEW": { hy: "ԸՆԴՀԱՆՈՒՐ ՏԵՍՔ", ru: "ОБЗОР" },
+        "Social Accounts": { hy: "Սոցիալական էջեր", ru: "Соцсети" },
+        "Clients": { hy: "Հաճախորդներ", ru: "Клиенты" },
+        "Campaigns": { hy: "Արշավներ", ru: "Кампании" },
+        "Promote Posts": { hy: "Գովազդել հրապարակումները", ru: "Продвигать посты" },
+        "Analytics": { hy: "Վերլուծություն", ru: "Аналитика" },
+        "Billing & Invoices": { hy: "Վճարումներ և հաշիվներ", ru: "Оплата и счета" },
+        "Settings": { hy: "Կարգավորումներ", ru: "Настройки" },
+        "Welcome back!": { hy: "Բարի վերադարձ։", ru: "С возвращением!" },
+        "Manage your social accounts, clients, and ad campaigns in one place.": {
+            hy: "Կառավարեք ձեր սոցիալական էջերը, հաճախորդներին և գովազդային արշավները մեկ տեղում։",
+            ru: "Управляйте соцсетями, клиентами и рекламными кампаниями в одном месте."
+        },
+        "+ Promote Post": { hy: "+ Գովազդել հրապարակում", ru: "+ Продвигать пост" },
+        "+ New Campaign": { hy: "+ Նոր արշավ", ru: "+ Новая кампания" },
+        "NO ACTIVE PLAN": { hy: "ԱԿՏԻՎ ՓԱԹԵԹ ՉԿԱ", ru: "НЕТ АКТИВНОГО ТАРИФА" },
+        "Activate a Subscription": { hy: "Ակտիվացնել բաժանորդագրություն", ru: "Активировать подписку" },
+        "Choose a package (START, PRO, or AGENCY) to unlock full campaign automation.": {
+            hy: "Ընտրեք փաթեթ (START, PRO կամ AGENCY)՝ արշավների ամբողջական ավտոմատացումը բացելու համար։",
+            ru: "Выберите пакет (START, PRO или AGENCY), чтобы открыть полную автоматизацию кампаний."
+        },
+        "View Packages →": { hy: "Դիտել փաթեթները →", ru: "Посмотреть пакеты →" },
+        "Invoices": { hy: "Հաշիվ-ապրանքագրեր", ru: "Счета" },
+        "Active Campaigns": { hy: "Ակտիվ արշավներ", ru: "Активные кампании" },
+        "Total Spend": { hy: "Ընդհանուր ծախս", ru: "Общий расход" },
+        "Total Reach": { hy: "Ընդհանուր հասանելիություն", ru: "Общий охват" },
+        "Total Clicks": { hy: "Ընդհանուր սեղմումներ", ru: "Всего кликов" },
+        "Recent Campaigns": { hy: "Վերջին արշավները", ru: "Недавние кампании" },
+        "View All →": { hy: "Դիտել բոլորը →", ru: "Смотреть все →" },
+        "Campaign": { hy: "Արշավ", ru: "Кампания" },
+        "Name": { hy: "Անվանում", ru: "Название" },
+        "Client": { hy: "Հաճախորդ", ru: "Клиент" },
+        "Status": { hy: "Կարգավիճակ", ru: "Статус" },
+        "Budget": { hy: "Բյուջե", ru: "Бюджет" },
+        "Reach": { hy: "Հասանելիություն", ru: "Охват" },
+        "Clicks": { hy: "Սեղմումներ", ru: "Клики" },
+        "Details": { hy: "Մանրամասներ", ru: "Детали" },
+        "Actions": { hy: "Գործողություններ", ru: "Действия" },
+        "Active": { hy: "Ակտիվ", ru: "Активна" },
+        "Open": { hy: "Բացել", ru: "Открыть" },
+        "Edit": { hy: "Խմբագրել", ru: "Изменить" },
+        "Delete": { hy: "Ջնջել", ru: "Удалить" },
 
-    if (menuButton && mobileNav) {
-        menuButton.addEventListener("click", function () {
-            mobileNav.classList.toggle("open");
-        });
+        // Social Accounts & Integrations
+        "INTEGRATIONS": { hy: "ԻՆՏԵԳՐԱՑԻԱՆԵՐ", ru: "ИНТЕГРАЦИИ" },
+        "Connect your official Facebook Pages and Instagram Business/Creator accounts via Meta API.": {
+            hy: "Միացրեք ձեր պաշտոնական Facebook էջերը և Instagram Business/Creator հաշիվները Meta API-ի միջոցով։",
+            ru: "Подключите ваши официальные страницы Facebook и бизнес-аккаунты Instagram через Meta API."
+        },
+        "Official Meta Integration (Facebook & Instagram)": {
+            hy: "Պաշտոնական Meta ինտեգրացիա (Facebook և Instagram)",
+            ru: "Официальная интеграция Meta (Facebook и Instagram)"
+        },
+        "Authorize PHYTON to securely access your Facebook Pages and connected Instagram accounts for publishing and analytics.": {
+            hy: "Թույլատրեք PHYTON-ին անվտանգ հասանելիություն ստանալ ձեր Facebook էջերին և Instagram հաշիվներին՝ հրապարակումների և վերլուծության համար։",
+            ru: "Разрешите PHYTON безопасный доступ к вашим страницам Facebook и аккаунтам Instagram для публикаций и аналитики."
+        },
+        "Connect Facebook & Instagram →": { hy: "Միացնել Facebook և Instagram →", ru: "Подключить Facebook и Instagram →" },
+        "Connect Instagram →": { hy: "Միացնել Instagram →", ru: "Подключить Instagram →" },
+        "Add account manually": { hy: "Ավելացնել հաշիվ ձեռքով", ru: "Добавить аккаунт вручную" },
+        "Platform": { hy: "Հարթակ", ru: "Платформа" },
+        "Select platform": { hy: "Ընտրեք հարթակը", ru: "Выберите платформу" },
+        "Account name": { hy: "Հաշվի անվանումը", ru: "Название аккаунта" },
+        "Client (optional)": { hy: "Հաճախորդ (ոչ պարտադիր)", ru: "Клиент (необязательно)" },
+        "No client selected": { hy: "Հաճախորդ ընտրված չէ", ru: "Клиент не выбран" },
+
+        // Campaigns & Billing
+        "MARKETING": { hy: "ՄԱՐՔԵԹԻՆԳ", ru: "МАРКЕТИНГ" },
+        "Organize and monitor your campaigns.": {
+            hy: "Կազմակերպեք և վերահսկեք ձեր գովազդային արշավները։",
+            ru: "Организуйте и отслеживайте ваши рекламные кампании."
+        },
+        "ACCOUNT": { hy: "ՀԱՇԻՎ", ru: "АККАУНТ" },
+        "Review your payment records and invoices.": {
+            hy: "Դիտեք ձեր վճարումների պատմությունը և հաշիվ-ապրանքագրերը։",
+            ru: "Просматривайте историю платежей и счета."
+        },
+        "You don't have any invoices yet.": {
+            hy: "Դուք դեռ չունեք հաշիվ-ապրանքագրեր։",
+            ru: "У вас пока нет счетов."
+        },
+
+        // Landing Page
+        "THE SMARTER WAY TO MANAGE SOCIAL MEDIA": {
+            hy: "ՍՈՑԻԱԼԱԿԱՆ ՄԵԴԻԱՅԻ ԿԱՌԱՎԱՐՄԱՆ ԱՎԵԼԻ ԽԵԼԱՑԻ ԵՂԱՆԱԿ",
+            ru: "БОЛЕЕ УМНЫЙ СПОСОБ УПРАВЛЕНИЯ СОЦСЕТЯМИ"
+        },
+        "Grow your business.": { hy: "Զարգացրեք ձեր բիզնեսը։", ru: "Развивайте свой бизнес." },
+        "All in one platform.": { hy: "Ամեն ինչ մեկ հարթակում։", ru: "Всё на одной платформе." },
+        "One powerful platform to manage clients, organize campaigns, track performance and grow your social media business.": {
+            hy: "Մեկ հզոր հարթակ՝ հաճախորդներին կառավարելու, արշավները կազմակերպելու, արդյունքներին հետևելու և ձեր SMM բիզնեսը զարգացնելու համար։",
+            ru: "Одна мощная платформа для управления клиентами, организации кампаний, отслеживания результатов и роста вашего SMM-бизнеса."
+        },
+        "Explore Services": { hy: "Դիտել ծառայությունները", ru: "Изучить услуги" },
+        "Built for modern SMM specialists and agencies": {
+            hy: "Ստեղծված ժամանակակից SMM մասնագետների և գործակալությունների համար",
+            ru: "Создано для современных SMM-специалистов и агентств"
+        },
+        "OUR SERVICES": { hy: "ՄԵՐ ԾԱՌԱՅՈՒԹՅՈՒՆՆԵՐԸ", ru: "НАШИ УСЛУГИ" },
+        "Everything you need.": { hy: "Ամեն ինչ, ինչ ձեզ պետք է։", ru: "Всё, что вам нужно." },
+        "One powerful platform.": { hy: "Մեկ հզոր հարթակ։", ru: "Одна мощная платформа." },
+        "Smart Dashboard": { hy: "Խելացի վահանակ", ru: "Умная панель" },
+        "Client Management": { hy: "Հաճախորդների կառավարում", ru: "Управление клиентами" },
+        "Campaign Management": { hy: "Արշավների կառավարում", ru: "Управление кампаниями" },
+        "Analytics & Reports": { hy: "Վերլուծություն և հաշվետվություններ", ru: "Аналитика и отчёты" },
+        "Team Collaboration": { hy: "Թիմային աշխատանք", ru: "Командная работа" },
+        "HOW IT WORKS": { hy: "ԻՆՉՊԵՍ Է ԱՇԽԱՏՈՒՄ", ru: "КАК ЭТО РАБОТАЕТ" },
+        "Simple workflow.": { hy: "Պարզ աշխատանքային հոսք։", ru: "Простой рабочий процесс." },
+        "Better organization.": { hy: "Ավելի լավ կազմակերպվածություն։", ru: "Лучшая организация." },
+        "Start managing your SMM business in three simple steps.": {
+            hy: "Սկսեք կառավարել ձեր SMM բիզնեսը երեք պարզ քայլով։",
+            ru: "Начните управлять своим SMM-бизнесом за три простых шага."
+        },
+        "Create your account": { hy: "Ստեղծեք ձեր հաշիվը", ru: "Создайте аккаунт" },
+        "Organize your work": { hy: "Կազմակերպեք ձեր աշխատանքը", ru: "Организуйте работу" },
+        "Track your progress": { hy: "Հետևեք առաջընթացին", ru: "Отслеживайте прогресс" },
+        "OUR PACKAGES": { hy: "ՄԵՐ ՓԱԹԵԹՆԵՐԸ", ru: "НАШИ ПАКЕТЫ" },
+        "Choose your plan.": { hy: "Ընտրեք ձեր փաթեթը։", ru: "Выберите свой тариф." },
+        "Grow at your pace.": { hy: "Աճեք ձեր տեմպով։", ru: "Растите в своём темпе." },
+        "For individuals": { hy: "Անհատների համար", ru: "Для частных лиц" },
+        "For professionals": { hy: "Մասնագետների համար", ru: "Для профессионалов" },
+        "For growing agencies": { hy: "Աճող գործակալությունների համար", ru: "Для растущих агентств" },
+        "MOST POPULAR": { hy: "ԱՄԵՆԱՊԱՀԱՆՋՎԱԾ", ru: "ПОПУЛЯРНЫЙ" },
+        "Choose START": { hy: "Ընտրել START", ru: "Выбрать START" },
+        "Choose PRO": { hy: "Ընտրել PRO", ru: "Выбрать PRO" },
+        "Choose AGENCY": { hy: "Ընտրել AGENCY", ru: "Выбрать AGENCY" },
+        "ABOUT PHYTON": { hy: "PHYTON-Ի ՄԱՍԻՆ", ru: "О PHYTON" },
+        "Learn More About Us →": { hy: "Իմանալ ավելին մեր մասին →", ru: "Узнать больше о нас →" },
+        "Create Your Account →": { hy: "Ստեղծել հաշիվ →", ru: "Создать аккаунт →" },
+
+        // Footer
+        "One platform. Every social connection.": {
+            hy: "Մեկ հարթակ։ Բոլոր սոցիալական կապերը։",
+            ru: "Одна платформа. Все социальные сети."
+        },
+        "Privacy Policy": { hy: "Գաղտնիության քաղաքականություն", ru: "Политика конфиденциальности" },
+        "Terms of Service": { hy: "Օգտագործման պայմաններ", ru: "Условия использования" },
+        "Data Deletion": { hy: "Տվյալների ջնջում", ru: "Удаление данных" }
+    };
+
+    const originalTexts = new WeakMap();
+
+    function injectStyles() {
+        if (document.getElementById("phyton-lang-styles")) return;
+        const style = document.createElement("style");
+        style.id = "phyton-lang-styles";
+        style.textContent = `
+            .phyton-lang-box {
+                display: inline-flex;
+                align-items: center;
+                gap: 4px;
+                background: rgba(255, 255, 255, 0.06);
+                border: 1px solid rgba(255, 255, 255, 0.14);
+                padding: 4px;
+                border-radius: 10px;
+                margin-right: 10px;
+            }
+            .phyton-lang-btn {
+                background: transparent;
+                border: none;
+                color: #a1a1aa;
+                font-size: 12px;
+                font-weight: 700;
+                padding: 5px 9px;
+                border-radius: 7px;
+                cursor: pointer;
+                transition: 0.2s;
+            }
+            .phyton-lang-btn:hover { color: #ffffff; }
+            .phyton-lang-btn.active { background: #7c3aed; color: #ffffff; }
+        `;
+        document.head.appendChild(style);
     }
 
-    // Close mobile menu after selecting a link
-    document.querySelectorAll(".mobile-nav a").forEach(function (link) {
-        link.addEventListener("click", function () {
-            if (mobileNav) {
-                mobileNav.classList.remove("open");
-            }
-        });
-    });
+    function injectSwitcher() {
+        const actions = document.querySelector(".header-actions");
+        if (!actions || document.querySelector(".phyton-lang-box")) return;
 
-    // Automatically hide success messages after a short delay
-    document.querySelectorAll(".message-success").forEach(function (message) {
-        setTimeout(function () {
-            message.style.opacity = "0";
-            message.style.transition = "opacity .4s ease";
-            setTimeout(function () {
-                message.remove();
-            }, 400);
-        }, 5000);
-    });
-
-    // Add visual feedback to forms
-    document.querySelectorAll("form").forEach(function (form) {
-        form.addEventListener("submit", function () {
-            const button = form.querySelector('button[type="submit"]');
-            if (button && !button.disabled) {
-                button.dataset.originalText = button.textContent;
-                button.textContent = "Please wait...";
-            }
+        const box = document.createElement("div");
+        box.className = "phyton-lang-box";
+        ["en", "hy", "ru"].forEach(code => {
+            const btn = document.createElement("button");
+            btn.type = "button";
+            btn.className = "phyton-lang-btn";
+            btn.dataset.lang = code;
+            btn.textContent = code.toUpperCase();
+            btn.onclick = () => applyLanguage(code);
+            box.appendChild(btn);
         });
+        actions.prepend(box);
+    }
+
+    function translateTextNode(node, lang) {
+        const raw = node.nodeValue;
+        if (!raw || !raw.trim()) return;
+
+        if (!originalTexts.has(node)) {
+            originalTexts.set(node, raw);
+        }
+        const orig = originalTexts.get(node);
+        const trimmed = orig.trim();
+
+        if (lang === "en") {
+            node.nodeValue = orig;
+            return;
+        }
+
+        if (DICTIONARY[trimmed] && DICTIONARY[trimmed][lang]) {
+            node.nodeValue = orig.replace(trimmed, DICTIONARY[trimmed][lang]);
+            return;
+        }
+
+        // Handle "Welcome back, Name" & "Social Accounts (2)" & "Campaigns (8)"
+        if (trimmed.startsWith("Welcome back,")) {
+            const namePart = trimmed.replace("Welcome back,", "").trim();
+            const prefix = lang === "hy" ? "Բարի վերադարձ," : "С возвращением,";
+            node.nodeValue = orig.replace(trimmed, `${prefix} ${namePart}`);
+            return;
+        }
+        const countMatch = trimmed.match(/^(Social Accounts|Clients|Campaigns)\s*(\(\d+\))$/);
+        if (countMatch && DICTIONARY[countMatch[1]]) {
+            node.nodeValue = orig.replace(trimmed, `${DICTIONARY[countMatch[1]][lang]} ${countMatch[2]}`);
+        }
+    }
+
+    function applyLanguage(lang) {
+        localStorage.setItem("phyton_site_lang", lang);
+
+        document.querySelectorAll(".phyton-lang-btn").forEach(btn => {
+            btn.classList.toggle("active", btn.dataset.lang === lang);
+        });
+
+        const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, null);
+        let node;
+        while ((node = walker.nextNode())) {
+            const parentTag = node.parentElement ? node.parentElement.tagName : "";
+            if (parentTag === "SCRIPT" || parentTag === "STYLE") continue;
+            translateTextNode(node, lang);
+        }
+    }
+
+    document.addEventListener("DOMContentLoaded", () => {
+        injectStyles();
+        injectSwitcher();
+        const saved = localStorage.getItem("phyton_site_lang") || "en";
+        applyLanguage(saved);
     });
-});
+})();

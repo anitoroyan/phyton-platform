@@ -215,7 +215,7 @@
             .phyton-lang-btn:hover { color: #ffffff; }
             .phyton-lang-btn.active { background: #7c3aed; color: #ffffff; }
 
-            /* Exact 1:1 Match with Screenshot 1 (Dashboard Sidebar: 240px width) */
+            /* Unified 240px Sidebar (Screenshot 1 style) across ALL app pages including Dashboard */
             .phyton-app-layout {
                 display: flex;
                 align-items: stretch;
@@ -294,8 +294,9 @@
         if (publicPaths.includes(path)) return;
 
         const mainContent = document.querySelector(".main-content");
-        if (!mainContent) return;
+        if (!mainContent || document.querySelector(".phyton-persistent-sidebar")) return;
 
+        // Եթե Dashboard-ի վրա ենք, վերցնում ենք թվերը և հեռացնում հին նեղ մենյուն, որ դնենք 240px լայն մենյուն
         const existingSidebar = mainContent.querySelector("aside, .sidebar, .dashboard-sidebar");
         if (existingSidebar) {
             const counts = {};
@@ -306,10 +307,16 @@
             if (Object.keys(counts).length > 0) {
                 localStorage.setItem("phyton_nav_counts", JSON.stringify(counts));
             }
-            return;
+            const oldParent = existingSidebar.parentElement;
+            if (oldParent && oldParent !== mainContent) {
+                oldParent.style.display = "block";
+                oldParent.style.gridTemplateColumns = "1fr";
+                oldParent.style.padding = "0";
+                oldParent.style.margin = "0";
+                oldParent.style.maxWidth = "100%";
+            }
+            existingSidebar.remove();
         }
-
-        if (document.querySelector(".phyton-persistent-sidebar")) return;
 
         let savedCounts = {};
         try {

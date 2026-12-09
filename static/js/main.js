@@ -58,6 +58,16 @@
         "Edit": { hy: "Խմբագրել", ru: "Изменить" },
         "Delete": { hy: "Ջնջել", ru: "Удалить" },
 
+        // Analytics & Performance
+        "PERFORMANCE": { hy: "ԱՐԴՅՈՒՆԱՎԵՏՈՒԹՅՈՒՆ", ru: "ЭФФЕКТИВНОСТЬ" },
+        "Basic totals from manually recorded campaign data.": {
+            hy: "Արշավների տվյալների հիմնական ընդհանուր ցուցանիշները։",
+            ru: "Основные общие показатели по данным кампаний."
+        },
+        "Impressions": { hy: "Ցուցադրումներ", ru: "Показы" },
+        "Spend": { hy: "Ծախս", ru: "Расход" },
+        "Engagement": { hy: "Ներգրավվածություն", ru: "Вовлечённость" },
+
         // Social Accounts & Integrations
         "INTEGRATIONS": { hy: "ԻՆՏԵԳՐԱՑԻԱՆԵՐ", ru: "ИНТЕГРАЦИИ" },
         "Connect your official Facebook Pages and Instagram Business/Creator accounts via Meta API.": {
@@ -204,8 +214,122 @@
             }
             .phyton-lang-btn:hover { color: #ffffff; }
             .phyton-lang-btn.active { background: #7c3aed; color: #ffffff; }
+
+            /* Persistent Left Sidebar for Inner App Pages */
+            .phyton-app-layout {
+                display: flex;
+                align-items: flex-start;
+                gap: 28px;
+                max-width: 1400px;
+                margin: 24px auto 60px;
+                padding: 0 24px;
+            }
+            .phyton-persistent-sidebar {
+                width: 240px;
+                flex-shrink: 0;
+                background: rgba(20, 16, 34, 0.85);
+                border: 1px solid rgba(255, 255, 255, 0.08);
+                border-radius: 18px;
+                padding: 16px 12px;
+                display: flex;
+                flex-direction: column;
+                gap: 6px;
+                position: sticky;
+                top: 24px;
+            }
+            .phyton-persistent-sidebar a {
+                display: flex;
+                align-items: center;
+                gap: 10px;
+                padding: 11px 14px;
+                border-radius: 11px;
+                color: #a1a1aa;
+                text-decoration: none;
+                font-size: 14px;
+                font-weight: 500;
+                transition: all 0.2s ease;
+            }
+            .phyton-persistent-sidebar a:hover {
+                color: #ffffff;
+                background: rgba(255, 255, 255, 0.06);
+            }
+            .phyton-persistent-sidebar a.active {
+                background: linear-gradient(135deg, rgba(124, 58, 237, 0.28), rgba(139, 92, 246, 0.16));
+                color: #ffffff;
+                border: 1px solid rgba(167, 139, 250, 0.35);
+            }
+            .phyton-app-main {
+                flex: 1;
+                min-width: 0;
+            }
+            @media (max-width: 900px) {
+                .phyton-app-layout {
+                    flex-direction: column;
+                }
+                .phyton-persistent-sidebar {
+                    width: 100%;
+                    position: static;
+                    flex-direction: row;
+                    overflow-x: auto;
+                }
+                .phyton-persistent-sidebar a {
+                    white-space: nowrap;
+                }
+            }
         `;
         document.head.appendChild(style);
+    }
+
+    function injectPersistentSidebar() {
+        const publicPaths = ["/", "/about/", "/contact/", "/login/", "/register/", "/privacy-policy/", "/terms-of-service/", "/data-deletion/"];
+        const path = window.location.pathname;
+        if (publicPaths.includes(path)) return;
+
+        const mainContent = document.querySelector(".main-content");
+        if (!mainContent) return;
+
+        // Եթե տվյալ էջն արդեն ունի իր սեփական sidebar-ը (օրինակ՝ dashboard-ը), երկրորդը չենք սարքում
+        if (mainContent.querySelector("aside, .sidebar, .dashboard-sidebar") || document.querySelector(".phyton-persistent-sidebar")) {
+            return;
+        }
+
+        const navItems = [
+            { href: "/dashboard/", icon: "▦", label: "Overview" },
+            { href: "/social-accounts/", icon: "◎", label: "Social Accounts" },
+            { href: "/clients/", icon: "♙", label: "Clients" },
+            { href: "/campaigns/", icon: "✦", label: "Campaigns" },
+            { href: "/promote-posts/", icon: "↗", label: "Promote Posts" },
+            { href: "/analytics/", icon: "▤", label: "Analytics" },
+            { href: "/packages/", icon: "◈", label: "Packages" },
+            { href: "/billing/", icon: "◇", label: "Billing & Invoices" },
+            { href: "/settings/", icon: "⚙", label: "Settings" }
+        ];
+
+        const wrapper = document.createElement("div");
+        wrapper.className = "phyton-app-layout";
+
+        const aside = document.createElement("aside");
+        aside.className = "phyton-persistent-sidebar";
+
+        navItems.forEach(item => {
+            const a = document.createElement("a");
+            a.href = item.href;
+            if (path.startsWith(item.href)) {
+                a.className = "active";
+            }
+            a.textContent = `${item.icon} ${item.label}`;
+            aside.appendChild(a);
+        });
+
+        const contentArea = document.createElement("div");
+        contentArea.className = "phyton-app-main";
+        while (mainContent.firstChild) {
+            contentArea.appendChild(mainContent.firstChild);
+        }
+
+        wrapper.appendChild(aside);
+        wrapper.appendChild(contentArea);
+        mainContent.appendChild(wrapper);
     }
 
     function injectSwitcher() {
@@ -246,7 +370,6 @@
             return;
         }
 
-        // Handle "Welcome back, Name"
         if (trimmed.startsWith("Welcome back,")) {
             const namePart = trimmed.replace("Welcome back,", "").trim();
             const prefix = lang === "hy" ? "Բարի վերադարձ," : "С возвращением,";
@@ -254,7 +377,6 @@
             return;
         }
 
-        // Handle icons + text + optional count (e.g. "▦ Overview", "◎ Social Accounts (2)", "• NO ACTIVE PLAN")
         const iconMatch = trimmed.match(/^([^\w\s]+)\s*(.+?)(\s*\(\d+\))?$/u);
         if (iconMatch) {
             const icon = iconMatch[1];
@@ -286,6 +408,7 @@
 
     document.addEventListener("DOMContentLoaded", () => {
         injectStyles();
+        injectPersistentSidebar();
         injectSwitcher();
         const saved = localStorage.getItem("phyton_site_lang") || "en";
         applyLanguage(saved);

@@ -65,6 +65,8 @@ urlpatterns = [
     path("social-accounts/meta/connect/", views.meta_oauth_start, name="meta_oauth_start"),
     path("social-accounts/instagram/connect/", views.instagram_oauth_start, name="instagram_oauth_start"),
     path("social-accounts/meta/callback/", views.meta_oauth_callback, name="meta_oauth_callback"),
+    path("social-accounts/tiktok/connect/", views.tiktok_oauth_start, name="tiktok_oauth_start"),
+    path("social-accounts/tiktok/callback/", views.tiktok_oauth_callback, name="tiktok_oauth_callback"),
     path("social-accounts/add/", views.social_account_create, name="social_account_create"),
     path("social-accounts/<int:account_id>/delete/", views.social_account_delete, name="social_account_delete"),
 

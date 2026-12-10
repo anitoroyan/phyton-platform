@@ -143,6 +143,14 @@ META_REDIRECT_URI = os.getenv(
     "https://phytonmarketing.app/social-accounts/meta/callback/"
 )
 
+# TikTok Integration
+TIKTOK_CLIENT_KEY = os.getenv("TIKTOK_CLIENT_KEY", "")
+TIKTOK_CLIENT_SECRET = os.getenv("TIKTOK_CLIENT_SECRET", "")
+TIKTOK_REDIRECT_URI = os.getenv(
+    "TIKTOK_REDIRECT_URI",
+    "https://phytonmarketing.app/social-accounts/tiktok/callback/"
+)
+
 # Email Configuration (Brevo API)
 EMAIL_BACKEND = "anymail.backends.brevo.EmailBackend"
 ANYMAIL = {

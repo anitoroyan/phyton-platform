@@ -49,6 +49,14 @@ from .services import (
 )
 
 
+def get_sidebar_counts(user):
+    return {
+        "clients_count": Client.objects.filter(owner=user).count(),
+        "campaigns_count": Campaign.objects.filter(owner=user).count(),
+        "social_accounts_count": SocialAccount.objects.filter(owner=user).count(),
+    }
+
+
 def landing(request):
     plans = SubscriptionPlan.objects.filter(active=True).order_by("price")
     return render(request, "core/landing.html", {"plans": plans})
@@ -289,10 +297,7 @@ def dashboard(request):
     if request.user.is_superuser or getattr(getattr(request.user, "profile", None), "role", "") == "admin":
         return redirect("admin_dashboard")
 
-    clients = Client.objects.filter(owner=request.user)
     campaigns = Campaign.objects.filter(owner=request.user)
-    social_accounts = SocialAccount.objects.filter(owner=request.user)
-
     active_campaigns = campaigns.filter(status="active")
 
     total_spend = campaigns.aggregate(
@@ -318,10 +323,8 @@ def dashboard(request):
     )[:5]
 
     context = {
-        "clients_count": clients.count(),
-        "campaigns_count": campaigns.count(),
+        **get_sidebar_counts(request.user),
         "active_campaigns_count": active_campaigns.count(),
-        "social_accounts_count": social_accounts.count(),
         "total_spend": total_spend,
         "total_impressions": total_impressions,
         "total_reach": total_reach,
@@ -341,7 +344,10 @@ def clients_view(request):
     return render(
         request,
         "core/clients.html",
-        {"clients": clients}
+        {
+            **get_sidebar_counts(request.user),
+            "clients": clients,
+        }
     )
 
 
@@ -360,7 +366,11 @@ def client_create(request):
     return render(
         request,
         "core/client_form.html",
-        {"form": form, "page_title": "Add Client"}
+        {
+            **get_sidebar_counts(request.user),
+            "form": form,
+            "page_title": "Add Client",
+        }
     )
 
 
@@ -386,6 +396,7 @@ def client_detail(request, client_id):
         request,
         "core/client_detail.html",
         {
+            **get_sidebar_counts(request.user),
             "client": client,
             "campaigns": campaigns,
             "accounts": accounts,
@@ -411,7 +422,11 @@ def client_edit(request, client_id):
     return render(
         request,
         "core/client_form.html",
-        {"form": form, "page_title": "Edit Client"}
+        {
+            **get_sidebar_counts(request.user),
+            "form": form,
+            "page_title": "Edit Client",
+        }
     )
 
 
@@ -439,7 +454,10 @@ def campaigns_view(request):
     return render(
         request,
         "core/campaigns.html",
-        {"campaigns": campaigns}
+        {
+            **get_sidebar_counts(request.user),
+            "campaigns": campaigns,
+        }
     )
 
 
@@ -461,7 +479,11 @@ def campaign_create(request):
     return render(
         request,
         "core/campaign_form.html",
-        {"form": form, "page_title": "Create Campaign"}
+        {
+            **get_sidebar_counts(request.user),
+            "form": form,
+            "page_title": "Create Campaign",
+        }
     )
 
 
@@ -479,6 +501,7 @@ def campaign_detail(request, campaign_id):
         request,
         "core/campaign_detail.html",
         {
+            **get_sidebar_counts(request.user),
             "campaign": campaign,
             "metrics": metrics,
         }
@@ -507,7 +530,11 @@ def campaign_edit(request, campaign_id):
     return render(
         request,
         "core/campaign_form.html",
-        {"form": form, "page_title": "Edit Campaign"}
+        {
+            **get_sidebar_counts(request.user),
+            "form": form,
+            "page_title": "Edit Campaign",
+        }
     )
 
 
@@ -538,6 +565,7 @@ def social_accounts_view(request):
         request,
         "core/social_accounts.html",
         {
+            **get_sidebar_counts(request.user),
             "accounts": accounts,
             "clients": clients,
             "meta_configured": bool(settings.META_APP_ID and settings.META_APP_SECRET),
@@ -835,41 +863,7 @@ def tiktok_oauth_callback(request):
 
 @login_required
 def social_account_create(request):
-    if request.method == "POST":
-        platform = request.POST.get("platform", "")
-        account_name = request.POST.get("account_name", "").strip()
-        client_id = request.POST.get("client", "")
-
-        valid_platforms = ["instagram", "facebook", "tiktok"]
-
-        if platform not in valid_platforms or not account_name:
-            messages.error(request, "Please enter valid account details.")
-            return redirect("social_accounts")
-
-        client = None
-
-        if client_id:
-            client = get_object_or_404(
-                Client,
-                id=client_id,
-                owner=request.user
-            )
-
-        SocialAccount.objects.create(
-            owner=request.user,
-            client=client,
-            platform=platform,
-            account_name=account_name,
-            status="pending",
-        )
-
-        messages.info(
-            request,
-            "Account added. Official API authorization is still required."
-        )
-
-        return redirect("social_accounts")
-
+    messages.info(request, "Please connect your account using the official Meta or TikTok buttons.")
     return redirect("social_accounts")
 
 
@@ -897,7 +891,10 @@ def packages_view(request):
     return render(
         request,
         "core/packages.html",
-        {"plans": plans}
+        {
+            **get_sidebar_counts(request.user),
+            "plans": plans,
+        }
     )
 
 
@@ -951,6 +948,7 @@ def billing_view(request):
         request,
         "core/billing.html",
         {
+            **get_sidebar_counts(request.user),
             "payments": payments,
             "invoices": invoices,
         }
@@ -966,7 +964,10 @@ def invoices_view(request):
     return render(
         request,
         "core/invoices.html",
-        {"invoices": invoices}
+        {
+            **get_sidebar_counts(request.user),
+            "invoices": invoices,
+        }
     )
 
 
@@ -981,7 +982,10 @@ def invoice_detail(request, invoice_id):
     return render(
         request,
         "core/invoice_detail.html",
-        {"invoice": invoice}
+        {
+            **get_sidebar_counts(request.user),
+            "invoice": invoice,
+        }
     )
 
 
@@ -1040,6 +1044,7 @@ def analytics_view(request):
         request,
         "core/analytics.html",
         {
+            **get_sidebar_counts(request.user),
             "campaigns": campaigns,
             "totals": totals,
         }
@@ -1064,6 +1069,7 @@ def settings_view(request):
         request,
         "core/settings.html",
         {
+            **get_sidebar_counts(request.user),
             "form": form,
             "profile": profile,
         }
@@ -1079,7 +1085,10 @@ def calendar_view(request):
     return render(
         request,
         "core/calendar.html",
-        {"campaigns": campaigns}
+        {
+            **get_sidebar_counts(request.user),
+            "campaigns": campaigns,
+        }
     )
 
 
@@ -1112,7 +1121,10 @@ def team_view(request):
     return render(
         request,
         "core/team.html",
-        {"teams": teams}
+        {
+            **get_sidebar_counts(request.user),
+            "teams": teams,
+        }
     )
 
 
@@ -1125,14 +1137,24 @@ def reports_view(request):
     return render(
         request,
         "core/reports.html",
-        {"campaigns": campaigns}
+        {
+            **get_sidebar_counts(request.user),
+            "campaigns": campaigns,
+        }
     )
 
 
 @login_required
 def notifications_view(request):
     notifications = Notification.objects.filter(user=request.user)
-    return render(request, "core/notifications.html", {"notifications": notifications})
+    return render(
+        request,
+        "core/notifications.html",
+        {
+            **get_sidebar_counts(request.user),
+            "notifications": notifications,
+        }
+    )
 
 
 @login_required
@@ -1496,6 +1518,7 @@ def promote_posts_view(request):
         request,
         "core/promote_posts.html",
         {
+            **get_sidebar_counts(request.user),
             "posts": posts_list,
             "ig_account": ig_account,
         }

@@ -1310,6 +1310,12 @@ def invoice_pay_view(request, invoice_id):
 
 @login_required
 def promote_posts_view(request):
+        if request.method == "POST":
+        messages.info(
+            request,
+            "Ad launching is temporarily unavailable."
+        )
+        return redirect("promote_posts")
     ig_account = SocialAccount.objects.filter(
         owner=request.user,
         platform="instagram",

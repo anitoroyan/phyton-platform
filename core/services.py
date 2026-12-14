@@ -1,4 +1,3 @@
-
 from decimal import Decimal
 
 from django.core.exceptions import ValidationError
@@ -23,10 +22,12 @@ def create_subscription_invoice(user, plan_code):
     if not plan.price.is_finite() or plan.price < 0:
         raise ValidationError("Invalid subscription price.")
 
+    currency = "USD"
+
     payment = PaymentRecord.objects.create(
         user=user,
         amount=plan.price,
-        currency=plan.currency,
+        currency=currency,
         description=f"{plan.name} subscription",
         status="pending",
         provider="pending_integration",
@@ -38,7 +39,7 @@ def create_subscription_invoice(user, plan_code):
         description=f"PHYTON {plan.name} subscription",
         plan_name=plan.name,
         amount=plan.price,
-        currency=plan.currency,
+        currency=currency,
         status="pending",
     )
 
@@ -46,7 +47,6 @@ def create_subscription_invoice(user, plan_code):
 
 
 # PAYMENT CONFIRMATION
-# Disabled until payment provider integration is completed.
 
 @transaction.atomic
 def confirm_payment(payment, provider_reference):

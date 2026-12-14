@@ -22,7 +22,10 @@ def create_subscription_invoice(user, plan_code):
     if not plan.price.is_finite() or plan.price < 0:
         raise ValidationError("Invalid subscription price.")
 
-    currency = "USD"
+    currency = plan.currency.strip().upper()
+
+    if currency not in ("USD", "AMD", "EUR"):
+        raise ValidationError("Invalid subscription currency.")
 
     payment = PaymentRecord.objects.create(
         user=user,

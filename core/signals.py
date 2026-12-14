@@ -34,8 +34,8 @@ def create_default_subscription_plans(sender, **kwargs):
         {
             "code": "PRO",
             "name": "PRO",
-            "price": 19900,
-            "currency": "AMD",
+            "price": 86,
+            "currency": "USD",
             "account_limit": 10,
             "team_management": False,
             "description": "For professional specialists",
@@ -43,8 +43,8 @@ def create_default_subscription_plans(sender, **kwargs):
         {
             "code": "AGENCY",
             "name": "AGENCY",
-            "price": 39900,
-            "currency": "AMD",
+            "price": 152,
+            "currency": "USD",
             "account_limit": 30,
             "team_management": True,
             "description": "For growing agencies",

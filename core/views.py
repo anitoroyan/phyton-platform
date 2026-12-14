@@ -1290,27 +1290,22 @@ def delete_my_account(request):
 @login_required
 @require_POST
 def invoice_pay_view(request, invoice_id):
-    invoice = get_object_or_404(Invoice, id=invoice_id, user=request.user)
+    invoice = get_object_or_404(
+        Invoice,
+        id=invoice_id,
+        user=request.user
+    )
 
     if invoice.status != "paid":
-        if invoice.payment:
-            confirm_payment(invoice.payment, f"CARD-{uuid.uuid4().hex[:10].upper()}")
-        else:
-            invoice.status = "paid"
-            invoice.paid_date = timezone.now()
-            invoice.save(update_fields=["status", "paid_date"])
+        messages.info(
+            request,
+            "Online payments are not available yet."
+        )
 
-        profile = request.user.profile
-        profile.plan = invoice.plan_name
-        profile.subscription_active = True
-        profile.subscription_start = timezone.now().date()
-        profile.subscription_end = timezone.now().date() + timedelta(days=30)
-        profile.save()
-
-        messages.success(request, "Payment successful! Your subscription is active. Now select posts to promote.")
-        return redirect("promote_posts")
-
-    return redirect("invoice_detail", invoice_id=invoice.id)
+    return redirect(
+        "invoice_detail",
+        invoice_id=invoice.id
+    )
 
 
 @login_required

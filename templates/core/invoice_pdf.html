@@ -2,94 +2,299 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
+<title>PHYTON MARKETING — Invoice</title>
+
 <style>
-    @page { size: A4; margin: 1.5cm; }
-    body { font-family: Helvetica, Arial, sans-serif; color: #1c1e21; font-size: 11px; }
-    table { width: 100%; border-collapse: collapse; }
-    .header-table { border-bottom: 1px solid #dadde1; padding-bottom: 15px; margin-bottom: 20px; }
-    .title { font-size: 16px; font-weight: bold; }
-    .sub { color: #606770; font-size: 10px; }
-    .logo { font-size: 18px; font-weight: bold; color: #6d28d9; text-align: right; }
-    .info-table { margin-bottom: 25px; }
-    .info-table td { vertical-align: top; }
-    .label { font-weight: bold; margin-top: 8px; display: block; }
-    .amount-box { text-align: right; }
-    .status-paid { color: #2e7d32; font-weight: bold; font-size: 13px; }
-    .status-pending { color: #d32f2f; font-weight: bold; font-size: 13px; }
-    .total { font-size: 22px; font-weight: bold; margin: 5px 0; }
-    .section-title { font-size: 13px; font-weight: bold; border-bottom: 1px solid #dadde1; padding-bottom: 6px; margin-bottom: 12px; }
-    .camp-table { margin-bottom: 12px; border-bottom: 1px solid #f0f2f5; padding-bottom: 8px; }
-    .camp-name { font-weight: bold; }
-    .camp-cost { font-weight: bold; text-align: right; }
-    .camp-sub { color: #606770; font-size: 10px; padding-top: 3px; }
-    .footer-legal { margin-top: 35px; border-top: 1px solid #dadde1; padding-top: 10px; color: #606770; font-size: 9px; }
+    @page {
+        size: A4;
+        margin: 1.8cm;
+    }
+
+    body {
+        font-family: Helvetica, Arial, sans-serif;
+        color: #1c1e21;
+        font-size: 11px;
+        line-height: 1.6;
+    }
+
+    table {
+        width: 100%;
+        border-collapse: collapse;
+    }
+
+    .header-table {
+        border-bottom: 2px solid #6d28d9;
+        padding-bottom: 15px;
+        margin-bottom: 25px;
+    }
+
+    .logo {
+        font-size: 20px;
+        font-weight: bold;
+        color: #6d28d9;
+        text-align: right;
+    }
+
+    .title {
+        font-size: 20px;
+        font-weight: bold;
+    }
+
+    .sub {
+        color: #606770;
+        font-size: 10px;
+    }
+
+    .info-table {
+        margin-bottom: 25px;
+    }
+
+    .info-table td {
+        vertical-align: top;
+    }
+
+    .label {
+        font-weight: bold;
+        color: #374151;
+    }
+
+    .amount-box {
+        text-align: right;
+        background-color: #f5f3ff;
+        padding: 15px;
+    }
+
+    .status-paid {
+        color: #15803d;
+        font-weight: bold;
+        font-size: 13px;
+    }
+
+    .status-pending {
+        color: #b45309;
+        font-weight: bold;
+        font-size: 13px;
+    }
+
+    .total {
+        font-size: 24px;
+        font-weight: bold;
+        color: #111827;
+    }
+
+    .section-title {
+        font-size: 13px;
+        font-weight: bold;
+        margin-bottom: 12px;
+    }
+
+    .items-table th {
+        background-color: #6d28d9;
+        color: #ffffff;
+        padding: 10px;
+        text-align: left;
+    }
+
+    .items-table td {
+        padding: 12px 10px;
+        border-bottom: 1px solid #e5e7eb;
+    }
+
+    .summary-table {
+        margin-top: 20px;
+    }
+
+    .summary-table td {
+        padding: 8px;
+    }
+
+    .notice {
+        margin-top: 25px;
+        padding: 12px;
+        background-color: #f3f4f6;
+        color: #4b5563;
+        font-size: 10px;
+    }
+
+    .footer-legal {
+        margin-top: 40px;
+        border-top: 1px solid #dadde1;
+        padding-top: 12px;
+        color: #606770;
+        font-size: 9px;
+    }
 </style>
 </head>
+
 <body>
 
-    <table class="header-table">
+<table class="header-table">
+    <tr>
+        <td>
+            <div class="title">INVOICE</div>
+            <div class="sub">{{ reference_number }}</div>
+        </td>
+        <td class="logo">
+            PHYTON MARKETING
+        </td>
+    </tr>
+</table>
+
+<table class="info-table">
+    <tr>
+        <td style="width: 60%;">
+
+            <div class="label">Billed to</div>
+            {{ client_name }}<br>
+
+            <div class="sub">
+                Account ID: {{ account_id }}
+            </div>
+
+            <br>
+
+            <div class="label">Invoice Number</div>
+            {{ reference_number }}
+
+            <br><br>
+
+            <div class="label">Payment Date</div>
+            {% if is_paid %}
+                {{ payment_date }}
+            {% else %}
+                Not paid
+            {% endif %}
+
+            <br><br>
+
+            <div class="label">Payment Method</div>
+            {% if is_paid %}
+                {{ payment_method|default:"Not specified" }}
+            {% else %}
+                Awaiting payment
+            {% endif %}
+
+            <br><br>
+
+            <div class="label">Transaction ID</div>
+            {{ transaction_id|default:"—" }}
+
+        </td>
+
+        <td class="amount-box" style="width: 40%;">
+
+            {% if is_paid %}
+                <div class="status-paid">PAID</div>
+            {% else %}
+                <div class="status-pending">
+                    PENDING PAYMENT
+                </div>
+            {% endif %}
+
+            <br>
+
+            <div class="sub">Invoice Amount</div>
+
+            <div class="total">
+                {{ total_amount }}
+            </div>
+
+        </td>
+    </tr>
+</table>
+
+<div class="section-title">
+    SUBSCRIPTION DETAILS
+</div>
+
+<table class="items-table">
+    <thead>
+        <tr>
+            <th style="width: 55%;">Description</th>
+            <th style="width: 15%;">Qty</th>
+            <th style="width: 30%;">Amount</th>
+        </tr>
+    </thead>
+
+    <tbody>
         <tr>
             <td>
-                <div class="title">Tax Invoice for {{ client_name }}</div>
-                <div class="sub">Account ID: {{ account_id }}</div>
+                <strong>
+                    PHYTON {{ product_type }} Subscription
+                </strong>
+                <br>
+                <span class="sub">
+                    Social media management platform
+                </span>
             </td>
-            <td class="logo">PHYTON MARKETING</td>
-        </tr>
-    </table>
 
-    <table class="info-table">
-        <tr>
-            <td style="width: 65%;">
-                <span class="label">Invoice / Payment Date</span>
-                {{ payment_date }}
+            <td>1</td>
 
-                <span class="label">Payment Method</span>
-                {{ payment_method }}<br>
-                <span class="sub">Reference Number: {{ reference_number }}</span>
-
-                <span class="label">Transaction ID</span>
-                {{ transaction_id }}
-
-                <span class="label">Product Type</span>
-                {{ product_type }}
-            </td>
-            <td class="amount-box" style="width: 35%;">
-                {% if is_paid %}
-                    <div class="status-paid">Paid</div>
-                {% else %}
-                    <div class="status-pending">Pending Payment</div>
-                {% endif %}
-                <div class="total">${{ total_amount }}</div>
+            <td>
+                {{ total_amount }}
             </td>
         </tr>
-    </table>
+    </tbody>
+</table>
 
-    <div class="section-title">Campaigns</div>
+<table class="summary-table">
+    <tr>
+        <td style="width: 60%;"></td>
+        <td>
+            <strong>Total</strong>
+        </td>
+        <td style="text-align: right;">
+            <strong>{{ total_amount }}</strong>
+        </td>
+    </tr>
 
-    {% for camp in campaigns %}
-    <table class="camp-table">
-        <tr>
-            <td class="camp-name">{{ camp.name }}</td>
-            <td class="camp-cost">${{ camp.spend }} USD</td>
-        </tr>
-        <tr>
-            <td colspan="2" class="camp-sub">
-                From {{ camp.start_date|default:"—" }} to {{ camp.end_date|default:"—" }}
-            </td>
-        </tr>
-        <tr>
-            <td class="camp-sub">Objective: "{{ camp.objective|default:"Engagement" }}" | Impressions: {{ camp.impressions }}</td>
-            <td class="camp-sub" style="text-align: right;">${{ camp.spend }} USD</td>
-        </tr>
-    </table>
-    {% empty %}
-    <p class="sub">Advertising campaigns included in this subscription package.</p>
-    {% endfor %}
+    <tr>
+        <td></td>
+        <td>
+            {% if is_paid %}
+                Amount Due
+            {% else %}
+                <strong>Amount Due</strong>
+            {% endif %}
+        </td>
+        <td style="text-align: right;">
+            {% if is_paid %}
+                0.00
+            {% else %}
+                <strong>{{ total_amount }}</strong>
+            {% endif %}
+        </td>
+    </tr>
+</table>
 
-    <div class="footer-legal">
-        <strong>IE Mariam Sargsyan</strong> • TIN: 48714579 • 5 Malatia St., Apt. 0032, Malatia-Sebastia, Yerevan, Armenia<br>
-        Email: phytonmarketingapp@gmail.com • Phone: +374 55-218-841
-    </div>
+<div class="notice">
+    {% if is_paid %}
+        Payment has been recorded for this invoice.
+        Thank you for choosing PHYTON MARKETING.
+    {% else %}
+        This invoice is awaiting payment.
+        It does not constitute proof of payment.
+    {% endif %}
+</div>
+
+<div class="footer-legal">
+
+    <strong>PHYTON MARKETING</strong><br>
+
+    Operated by IE Mariam Sargsyan<br>
+
+    TIN: 48714579<br>
+
+    5 Malatia St., Apt. 0032,
+    Malatia-Sebastia, Yerevan, Armenia<br>
+
+    Email: phytonmarketingapp@gmail.com<br>
+
+    Phone: +374 55-218-841<br>
+
+    Website: https://phytonmarketing.app
+
+</div>
 
 </body>
 </html>

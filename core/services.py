@@ -1,8 +1,8 @@
 
 from decimal import Decimal
 
+from django.core.exceptions import ValidationError
 from django.db import transaction
-from django.utils import timezone
 
 from .models import (
     Invoice,
@@ -11,12 +11,17 @@ from .models import (
 )
 
 
+# SUBSCRIPTION INVOICE
+
 @transaction.atomic
 def create_subscription_invoice(user, plan_code):
     plan = SubscriptionPlan.objects.get(
         code=plan_code,
         active=True
     )
+
+    if not plan.price.is_finite() or plan.price < 0:
+        raise ValidationError("Invalid subscription price.")
 
     payment = PaymentRecord.objects.create(
         user=user,
@@ -40,31 +45,24 @@ def create_subscription_invoice(user, plan_code):
     return invoice
 
 
+# PAYMENT CONFIRMATION
+# Disabled until payment provider integration is completed.
+
 @transaction.atomic
 def confirm_payment(payment, provider_reference):
+    payment = PaymentRecord.objects.select_for_update().get(
+        pk=payment.pk
+    )
+
     if payment.status == "paid":
         return payment
 
-    payment.status = "paid"
-    payment.provider_reference = provider_reference
-    payment.paid_at = timezone.now()
-    payment.save(
-        update_fields=[
-            "status",
-            "provider_reference",
-            "paid_at",
-        ]
+    raise ValidationError(
+        "Online payment confirmation is not available yet."
     )
 
-    invoice = getattr(payment, "invoice", None)
 
-    if invoice:
-        invoice.status = "paid"
-        invoice.paid_date = timezone.now()
-        invoice.save(update_fields=["status", "paid_date"])
-
-    return payment
-
+# CAMPAIGN ANALYTICS
 
 def calculate_campaign_metrics(campaign):
     interactions = (
@@ -74,12 +72,34 @@ def calculate_campaign_metrics(campaign):
     )
 
     engagement_rate = Decimal("0")
+    click_through_rate = Decimal("0")
+    cost_per_click = Decimal("0")
+    cost_per_mille = Decimal("0")
 
-    if campaign.reach:
+    if campaign.reach > 0:
         engagement_rate = (
             Decimal(interactions)
             / Decimal(campaign.reach)
             * Decimal("100")
+        )
+
+    if campaign.impressions > 0:
+        click_through_rate = (
+            Decimal(campaign.clicks)
+            / Decimal(campaign.impressions)
+            * Decimal("100")
+        )
+
+        cost_per_mille = (
+            campaign.spend
+            / Decimal(campaign.impressions)
+            * Decimal("1000")
+        )
+
+    if campaign.clicks > 0:
+        cost_per_click = (
+            campaign.spend
+            / Decimal(campaign.clicks)
         )
 
     return {
@@ -90,5 +110,9 @@ def calculate_campaign_metrics(campaign):
         "shares": campaign.shares,
         "clicks": campaign.clicks,
         "spend": campaign.spend,
+        "interactions": interactions,
         "engagement_rate": round(engagement_rate, 2),
+        "ctr": round(click_through_rate, 2),
+        "cpc": round(cost_per_click, 2),
+        "cpm": round(cost_per_mille, 2),
     }

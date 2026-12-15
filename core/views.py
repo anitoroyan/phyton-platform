@@ -56,6 +56,8 @@ from .services import (
     calculate_campaign_metrics,
     confirm_payment,
 )
+
+
 def get_sidebar_counts(user):
     return {
         "clients_count": Client.objects.filter(owner=user).count(),
@@ -481,7 +483,6 @@ def campaign_create(request):
         }
     )
 
-
 @login_required
 def campaign_detail(request, campaign_id):
     campaign = get_object_or_404(
@@ -504,6 +505,7 @@ def campaign_detail(request, campaign_id):
 
 
 @login_required
+@subscription_required
 def campaign_edit(request, campaign_id):
     campaign = get_object_or_404(
         Campaign,
@@ -563,16 +565,76 @@ def social_accounts_view(request):
             **get_sidebar_counts(request.user),
             "accounts": accounts,
             "clients": clients,
-            "meta_configured": bool(settings.META_APP_ID and settings.META_APP_SECRET),
-            "tiktok_configured": bool(settings.TIKTOK_CLIENT_KEY and settings.TIKTOK_CLIENT_SECRET),
+            "meta_configured": bool(
+                settings.META_APP_ID and settings.META_APP_SECRET
+            ),
+            "tiktok_configured": bool(
+                settings.TIKTOK_CLIENT_KEY and settings.TIKTOK_CLIENT_SECRET
+            ),
         }
     )
+
+
+def save_connected_social_account(
+    user,
+    platform,
+    external_account_id,
+    defaults
+):
+    from django.db import transaction
+
+    with transaction.atomic():
+        profile = Profile.objects.select_for_update().filter(
+            user=user
+        ).first()
+
+        if not profile:
+            return False
+
+        accounts = SocialAccount.objects.filter(owner=user)
+
+        existing = accounts.filter(
+            platform=platform,
+            external_account_id=external_account_id
+        ).first()
+
+        if existing:
+            for field, value in defaults.items():
+                setattr(existing, field, value)
+
+            existing.save(update_fields=list(defaults.keys()))
+            return True
+
+        if has_active_subscription(user):
+            limit = get_account_limit(user)
+        else:
+            plan = SubscriptionPlan.objects.filter(
+                code="START",
+                active=True
+            ).first()
+
+            limit = plan.account_limit if plan else 0
+
+        if accounts.count() >= limit:
+            return False
+
+        SocialAccount.objects.create(
+            owner=user,
+            platform=platform,
+            external_account_id=external_account_id,
+            **defaults
+        )
+
+        return True
 
 
 @login_required
 def meta_oauth_start(request):
     if not settings.META_APP_ID or not settings.META_APP_SECRET:
-        messages.error(request, "Meta App credentials are not configured yet.")
+        messages.error(
+            request,
+            "Meta App credentials are not configured yet."
+        )
         return redirect("social_accounts")
 
     state = secrets.token_urlsafe(24)
@@ -599,14 +661,21 @@ def meta_oauth_start(request):
         "response_type": "code",
     }
 
-    auth_url = f"https://www.facebook.com/v21.0/dialog/oauth?{urlencode(params)}"
+    auth_url = (
+        "https://www.facebook.com/v21.0/dialog/oauth?"
+        + urlencode(params)
+    )
+
     return redirect(auth_url)
 
 
 @login_required
 def instagram_oauth_start(request):
     if not settings.META_APP_ID or not settings.META_APP_SECRET:
-        messages.error(request, "Meta App credentials are not configured yet.")
+        messages.error(
+            request,
+            "Meta App credentials are not configured yet."
+        )
         return redirect("social_accounts")
 
     state = secrets.token_urlsafe(24)
@@ -621,16 +690,29 @@ def instagram_oauth_start(request):
         "override_default_response_type": "true",
     }
 
-    auth_url = f"https://www.facebook.com/v21.0/dialog/oauth?{urlencode(params)}"
+    auth_url = (
+        "https://www.facebook.com/v21.0/dialog/oauth?"
+        + urlencode(params)
+    )
+
     return redirect(auth_url)
 
 
 @login_required
 def meta_oauth_callback(request):
     error = request.GET.get("error")
+
     if error:
-        error_desc = request.GET.get("error_description", "Authorization cancelled.")
-        messages.error(request, f"Meta authorization failed: {error_desc}")
+        error_desc = request.GET.get(
+            "error_description",
+            "Authorization cancelled."
+        )
+
+        messages.error(
+            request,
+            f"Meta authorization failed: {error_desc}"
+        )
+
         return redirect("social_accounts")
 
     code = request.GET.get("code")
@@ -638,7 +720,10 @@ def meta_oauth_callback(request):
     saved_state = request.session.pop("meta_oauth_state", None)
 
     if not code or not state or state != saved_state:
-        messages.error(request, "Invalid OAuth state. Please try connecting again.")
+        messages.error(
+            request,
+            "Invalid OAuth state. Please try connecting again."
+        )
         return redirect("social_accounts")
 
     try:
@@ -652,10 +737,15 @@ def meta_oauth_callback(request):
             },
             timeout=15,
         )
+
         token_data = token_resp.json()
         short_token = token_data.get("access_token")
+
         if not short_token:
-            messages.error(request, "Could not obtain access token from Meta.")
+            messages.error(
+                request,
+                "Could not obtain access token from Meta."
+            )
             return redirect("social_accounts")
 
         long_resp = requests.get(
@@ -668,11 +758,14 @@ def meta_oauth_callback(request):
             },
             timeout=15,
         )
+
         long_data = long_resp.json()
         user_token = long_data.get("access_token", short_token)
+
         request.session["meta_user_token"] = user_token
 
         expires_in = long_data.get("expires_in")
+
         expires_at = (
             timezone.now() + timedelta(seconds=int(expires_in))
             if expires_in
@@ -687,6 +780,7 @@ def meta_oauth_callback(request):
             },
             timeout=15,
         )
+
         pages_json = pages_resp.json()
         pages_data = pages_json.get("data", [])
 
@@ -699,24 +793,33 @@ def meta_oauth_callback(request):
                 },
                 timeout=15,
             )
+
             for biz in biz_resp.json().get("data", []):
-                pages_data.extend(biz.get("owned_pages", {}).get("data", []))
-                pages_data.extend(biz.get("client_pages", {}).get("data", []))
+                pages_data.extend(
+                    biz.get("owned_pages", {}).get("data", [])
+                )
+
+                pages_data.extend(
+                    biz.get("client_pages", {}).get("data", [])
+                )
 
         connected_count = 0
+        skipped_count = 0
         seen_ids = set()
 
         for page in pages_data:
             page_id = page.get("id")
+
             if not page_id or page_id in seen_ids:
                 continue
+
             seen_ids.add(page_id)
 
             page_name = page.get("name", "Facebook Page")
             page_token = page.get("access_token", user_token)
 
-            SocialAccount.objects.update_or_create(
-                owner=request.user,
+            facebook_saved = save_connected_social_account(
+                user=request.user,
                 platform="facebook",
                 external_account_id=page_id,
                 defaults={
@@ -727,33 +830,73 @@ def meta_oauth_callback(request):
                     "connected_at": timezone.now(),
                 },
             )
-            connected_count += 1
+
+            if facebook_saved:
+                connected_count += 1
+            else:
+                skipped_count += 1
 
             ig_account = page.get("instagram_business_account")
+
             if ig_account and ig_account.get("id"):
                 ig_id = ig_account["id"]
-                ig_username = ig_account.get("username") or ig_account.get("name") or "Instagram Account"
-                SocialAccount.objects.update_or_create(
-                    owner=request.user,
+
+                ig_username = (
+                    ig_account.get("username")
+                    or ig_account.get("name")
+                    or "Instagram Account"
+                )
+
+                instagram_saved = save_connected_social_account(
+                    user=request.user,
                     platform="instagram",
                     external_account_id=ig_id,
                     defaults={
-                        "account_name": f"@{ig_username}" if not ig_username.startswith("@") else ig_username,
+                        "account_name": (
+                            f"@{ig_username}"
+                            if not ig_username.startswith("@")
+                            else ig_username
+                        ),
                         "access_token": page_token,
                         "token_expires_at": expires_at,
                         "status": "connected",
                         "connected_at": timezone.now(),
                     },
                 )
-                connected_count += 1
 
-        if connected_count == 0:
-            err_msg = pages_json.get("error", {}).get("message", "No Facebook Pages or Instagram Business accounts were returned.")
-            messages.warning(request, f"Connected to Facebook, but no Pages found: {err_msg}")
-        else:
-            messages.success(request, f"Successfully connected {connected_count} Meta account(s).")
-    except requests.RequestException:
-        messages.error(request, "Network error while communicating with Meta API.")
+                if instagram_saved:
+                    connected_count += 1
+                else:
+                    skipped_count += 1
+
+        if connected_count:
+            messages.success(
+                request,
+                f"Successfully connected {connected_count} Meta account(s)."
+            )
+
+        if skipped_count:
+            messages.warning(
+                request,
+                f"{skipped_count} account(s) could not be added because your account limit was reached."
+            )
+
+        if not connected_count and not skipped_count:
+            err_msg = pages_json.get("error", {}).get(
+                "message",
+                "No Facebook Pages or Instagram Business accounts were returned."
+            )
+
+            messages.warning(
+                request,
+                f"Connected to Facebook, but no Pages found: {err_msg}"
+            )
+
+    except (requests.RequestException, ValueError):
+        messages.error(
+            request,
+            "Unable to complete the Meta connection."
+        )
 
     return redirect("social_accounts")
 
@@ -761,7 +904,11 @@ def meta_oauth_callback(request):
 @login_required
 def tiktok_oauth_start(request):
     if not settings.TIKTOK_CLIENT_KEY or not settings.TIKTOK_CLIENT_SECRET:
-        messages.error(request, "TikTok credentials are not configured yet.")
+        messages.error(
+            request,
+            "TikTok credentials are not configured yet."
+        )
+
         return redirect("social_accounts")
 
     state = secrets.token_urlsafe(24)
@@ -775,16 +922,29 @@ def tiktok_oauth_start(request):
         "response_type": "code",
     }
 
-    auth_url = f"https://www.tiktok.com/v2/auth/authorize/?{urlencode(params)}"
+    auth_url = (
+        "https://www.tiktok.com/v2/auth/authorize/?"
+        + urlencode(params)
+    )
+
     return redirect(auth_url)
 
 
 @login_required
 def tiktok_oauth_callback(request):
     error = request.GET.get("error")
+
     if error:
-        error_desc = request.GET.get("error_description", "Authorization cancelled.")
-        messages.error(request, f"TikTok authorization failed: {error_desc}")
+        error_desc = request.GET.get(
+            "error_description",
+            "Authorization cancelled."
+        )
+
+        messages.error(
+            request,
+            f"TikTok authorization failed: {error_desc}"
+        )
+
         return redirect("social_accounts")
 
     code = request.GET.get("code")
@@ -792,13 +952,19 @@ def tiktok_oauth_callback(request):
     saved_state = request.session.pop("tiktok_oauth_state", None)
 
     if not code or not state or state != saved_state:
-        messages.error(request, "Invalid TikTok OAuth state. Please try connecting again.")
+        messages.error(
+            request,
+            "Invalid TikTok OAuth state. Please try connecting again."
+        )
+
         return redirect("social_accounts")
 
     try:
         token_resp = requests.post(
             "https://open.tiktokapis.com/v2/oauth/token/",
-            headers={"Content-Type": "application/x-www-form-urlencoded"},
+            headers={
+                "Content-Type": "application/x-www-form-urlencoded"
+            },
             data={
                 "client_key": settings.TIKTOK_CLIENT_KEY,
                 "client_secret": settings.TIKTOK_CLIENT_SECRET,
@@ -808,16 +974,24 @@ def tiktok_oauth_callback(request):
             },
             timeout=15,
         )
+
         token_data = token_resp.json()
         access_token = token_data.get("access_token")
         open_id = token_data.get("open_id")
 
         if not access_token or not open_id:
-            err_msg = token_data.get("error_description") or token_data.get("message") or "Could not obtain TikTok token."
+            err_msg = (
+                token_data.get("error_description")
+                or token_data.get("message")
+                or "Could not obtain TikTok token."
+            )
+
             messages.error(request, f"TikTok error: {err_msg}")
+
             return redirect("social_accounts")
 
         expires_in = token_data.get("expires_in")
+
         expires_at = (
             timezone.now() + timedelta(seconds=int(expires_in))
             if expires_in
@@ -825,19 +999,31 @@ def tiktok_oauth_callback(request):
         )
 
         account_name = "TikTok Account"
+
         user_resp = requests.get(
             "https://open.tiktokapis.com/v2/user/info/",
-            params={"fields": "open_id,display_name"},
-            headers={"Authorization": f"Bearer {access_token}"},
+            params={
+                "fields": "open_id,display_name"
+            },
+            headers={
+                "Authorization": f"Bearer {access_token}"
+            },
             timeout=15,
         )
+
         user_json = user_resp.json()
-        display_name = user_json.get("data", {}).get("user", {}).get("display_name")
+
+        display_name = user_json.get(
+            "data", {}
+        ).get(
+            "user", {}
+        ).get("display_name")
+
         if display_name:
             account_name = display_name
 
-        SocialAccount.objects.update_or_create(
-            owner=request.user,
+        account_saved = save_connected_social_account(
+            user=request.user,
             platform="tiktok",
             external_account_id=open_id,
             defaults={
@@ -849,16 +1035,35 @@ def tiktok_oauth_callback(request):
             },
         )
 
-        messages.success(request, f"Successfully connected TikTok account: {account_name}")
-    except requests.RequestException:
-        messages.error(request, "Network error while communicating with TikTok API.")
+        if not account_saved:
+            messages.warning(
+                request,
+                "Your social account limit has been reached."
+            )
+
+            return redirect("social_accounts")
+
+        messages.success(
+            request,
+            f"Successfully connected TikTok account: {account_name}"
+        )
+
+    except (requests.RequestException, ValueError):
+        messages.error(
+            request,
+            "Unable to complete the TikTok connection."
+        )
 
     return redirect("social_accounts")
 
 
 @login_required
 def social_account_create(request):
-    messages.info(request, "Please connect your account using the official Meta or TikTok buttons.")
+    messages.info(
+        request,
+        "Please connect your account using the official Meta or TikTok buttons."
+    )
+
     return redirect("social_accounts")
 
 
@@ -872,6 +1077,7 @@ def social_account_delete(request, account_id):
     )
 
     account.delete()
+
     messages.success(request, "Social account removed.")
 
     return redirect("social_accounts")
@@ -911,6 +1117,7 @@ def subscribe_view(request, plan_code):
             request,
             f"Your account count exceeds the {plan.name} plan limit."
         )
+
         return redirect("packages")
 
     invoice = create_subscription_invoice(
@@ -986,37 +1193,75 @@ def invoice_detail(request, invoice_id):
 
 @login_required
 def invoice_pdf_view(request, invoice_id):
-    invoice = get_object_or_404(Invoice, id=invoice_id, user=request.user)
-    campaigns = Campaign.objects.filter(owner=request.user)
+    invoice = get_object_or_404(
+        Invoice,
+        id=invoice_id,
+        user=request.user
+    )
 
     payment = getattr(invoice, "payment", None)
-    is_paid = getattr(invoice, "status", "") == "paid" or (payment and getattr(payment, "status", "") == "paid")
+
+    is_paid = (
+        invoice.status == "paid"
+        and payment is not None
+        and payment.status == "paid"
+    )
+
     currency = getattr(invoice, "currency", "USD")
 
     context = {
-        "client_name": request.user.get_full_name() or request.user.username,
+        "client_name": (
+            request.user.get_full_name()
+            or request.user.username
+        ),
         "account_id": f"PHY-{request.user.id:06d}",
-        "payment_date": invoice.paid_date.strftime("%d.%m.%Y, %H:%M") if invoice.paid_date else "—",
-        "payment_method": getattr(payment, "provider", "—") if is_paid and payment else "—",
+        "payment_date": (
+            invoice.paid_date.strftime("%d.%m.%Y, %H:%M")
+            if is_paid and invoice.paid_date
+            else "—"
+        ),
+        "payment_method": (
+            getattr(payment, "provider", "—")
+            if is_paid
+            else "—"
+        ),
         "reference_number": invoice.invoice_number,
-        "transaction_id": (getattr(payment, "provider_reference", "") or "—") if is_paid and payment else "—",
+        "transaction_id": (
+            getattr(payment, "provider_reference", "") or "—"
+            if is_paid
+            else "—"
+        ),
         "product_type": invoice.plan_name,
         "is_paid": is_paid,
         "total_amount": f"{invoice.amount} {currency}",
-        "campaigns": campaigns,
     }
 
     template = get_template("core/invoice_pdf.html")
     html = template.render(context)
+
     result = BytesIO()
-    pdf = pisa.pisaDocument(BytesIO(html.encode("UTF-8")), result)
+
+    pdf = pisa.pisaDocument(
+        BytesIO(html.encode("UTF-8")),
+        result
+    )
 
     if not pdf.err:
-        response = HttpResponse(result.getvalue(), content_type="application/pdf")
-        response["Content-Disposition"] = f'attachment; filename="{invoice.invoice_number}.pdf"'
-        return response
-    return HttpResponse("Error generating PDF", status=500)
+        response = HttpResponse(
+            result.getvalue(),
+            content_type="application/pdf"
+        )
 
+        response["Content-Disposition"] = (
+            f'attachment; filename="{invoice.invoice_number}.pdf"'
+        )
+
+        return response
+
+    return HttpResponse(
+        "Error generating PDF",
+        status=500
+    )
 
 @login_required
 def analytics_view(request):
@@ -1094,11 +1339,22 @@ def team_view(request):
     ).prefetch_related("members")
 
     if request.method == "POST":
+        if not has_active_subscription(request.user):
+            messages.error(
+                request,
+                "An active subscription is required."
+            )
+            return redirect("packages")
+
         profile = request.user.profile
 
-        if (profile.plan != "AGENCY" or not profile.subscription_active
-                or not profile.subscription_end
-                or profile.subscription_end < timezone.localdate()):
+        plan = SubscriptionPlan.objects.filter(
+            code=profile.plan,
+            active=True,
+            team_management=True
+        ).first()
+
+        if not plan or profile.plan != "AGENCY":
             messages.error(
                 request,
                 "Team management requires an AGENCY subscription."
@@ -1112,8 +1368,11 @@ def team_view(request):
                 owner=request.user,
                 name=name
             )
+
             messages.success(request, "Team created.")
             return redirect("team")
+
+        messages.error(request, "Please enter a team name.")
 
     return render(
         request,
@@ -1143,7 +1402,10 @@ def reports_view(request):
 
 @login_required
 def notifications_view(request):
-    notifications = Notification.objects.filter(user=request.user)
+    notifications = Notification.objects.filter(
+        user=request.user
+    )
+
     return render(
         request,
         "core/notifications.html",
@@ -1210,7 +1472,9 @@ def admin_dashboard(request):
 @login_required
 @admin_required
 def admin_users(request):
-    users = User.objects.select_related("profile").order_by("-date_joined")
+    users = User.objects.select_related(
+        "profile"
+    ).order_by("-date_joined")
 
     return render(
         request,
@@ -1226,7 +1490,10 @@ def admin_change_user_status(request, user_id):
     user = get_object_or_404(User, id=user_id)
 
     if user.is_superuser:
-        messages.error(request, "Superuser status cannot be changed here.")
+        messages.error(
+            request,
+            "Superuser status cannot be changed here."
+        )
         return redirect("admin_users")
 
     user.is_active = not user.is_active
@@ -1252,29 +1519,45 @@ def admin_plans(request):
 @login_required
 @admin_required
 def admin_plan_edit(request, plan_id):
-    plan = get_object_or_404(SubscriptionPlan, id=plan_id)
+    plan = get_object_or_404(
+        SubscriptionPlan,
+        id=plan_id
+    )
 
     if request.method == "POST":
         try:
-            price = Decimal(request.POST.get("price", "0"))
-            limit = int(request.POST.get("account_limit", "0"))
+            price = Decimal(
+                request.POST.get("price", "0")
+            )
+
+            limit = int(
+                request.POST.get("account_limit", "0")
+            )
 
             if not price.is_finite() or price < 0 or limit < 1:
                 raise ValueError
 
             plan.price = price
             plan.account_limit = limit
+
             plan.team_management = (
                 request.POST.get("team_management") == "on"
             )
-            plan.active = request.POST.get("active") == "on"
+
+            plan.active = (
+                request.POST.get("active") == "on"
+            )
+
             plan.save()
 
             messages.success(request, "Plan updated.")
             return redirect("admin_plans")
 
         except (ValueError, TypeError, ArithmeticError):
-            messages.error(request, "Please enter valid plan values.")
+            messages.error(
+                request,
+                "Please enter valid plan values."
+            )
 
     return render(
         request,
@@ -1289,11 +1572,19 @@ def delete_my_account(request):
     user = request.user
 
     if user.is_superuser:
-        messages.error(request, "Admin account cannot be deleted here.")
+        messages.error(
+            request,
+            "Admin account cannot be deleted here."
+        )
         return redirect("settings")
 
     user.delete()
-    messages.success(request, "Your account has been deleted.")
+
+    messages.success(
+        request,
+        "Your account has been deleted."
+    )
+
     return redirect("landing")
 
 
@@ -1321,11 +1612,20 @@ def invoice_pay_view(request, invoice_id):
 @login_required
 def promote_posts_view(request):
     if request.method == "POST":
+        if not has_active_subscription(request.user):
+            messages.warning(
+                request,
+                "An active subscription is required to launch promotions."
+            )
+            return redirect("packages")
+
         messages.info(
             request,
             "Ad launching is temporarily unavailable."
         )
+
         return redirect("promote_posts")
+
     ig_account = SocialAccount.objects.filter(
         owner=request.user,
         platform="instagram",
@@ -1340,7 +1640,11 @@ def promote_posts_view(request):
 
     posts_list = []
 
-    if ig_account and ig_account.external_account_id and ig_account.access_token:
+    if (
+        ig_account
+        and ig_account.external_account_id
+        and ig_account.access_token
+    ):
         try:
             media_resp = requests.get(
                 f"https://graph.facebook.com/v21.0/{ig_account.external_account_id}/media",
@@ -1351,25 +1655,47 @@ def promote_posts_view(request):
                 },
                 timeout=10,
             )
+
             media_resp.raise_for_status()
-            media_items = media_resp.json().get("data", [])
+
+            media_items = media_resp.json().get(
+                "data", []
+            )
+
             for item in media_items:
-                img_url = item.get("thumbnail_url") or item.get("media_url")
+                img_url = (
+                    item.get("thumbnail_url")
+                    or item.get("media_url")
+                )
+
                 if not img_url:
                     continue
-                caption_text = item.get("caption") or "Instagram Post"
-                raw_date = item.get("timestamp", "")[:10]
+
+                caption_text = (
+                    item.get("caption")
+                    or "Instagram Post"
+                )
+
+                raw_date = item.get(
+                    "timestamp", ""
+                )[:10]
+
                 posts_list.append({
                     "id": item.get("id"),
-                    "title": caption_text[:36] + ("..." if len(caption_text) > 36 else ""),
+                    "title": caption_text[:36] + (
+                        "..." if len(caption_text) > 36 else ""
+                    ),
                     "caption": caption_text,
                     "date": raw_date,
                     "likes": item.get("like_count", 0),
                     "image": img_url,
                 })
-        except (requests.RequestException, ValueError):
-            messages.warning(request, "Unable to load Instagram posts.")
 
+        except (requests.RequestException, ValueError):
+            messages.warning(
+                request,
+                "Unable to load Instagram posts."
+            )
 
     return render(
         request,

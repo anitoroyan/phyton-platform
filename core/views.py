@@ -30,6 +30,7 @@ from .forms import (
     CampaignForm,
     ProfileForm,
 )
+
 from .models import (
     Profile,
     Client,
@@ -41,19 +42,20 @@ from .models import (
     Notification,
     Team,
 )
+
 from .permissions import (
     admin_required,
     subscription_required,
     has_active_subscription,
     get_account_limit,
     can_connect_social_account,
-)from .services import (
+)
+
+from .services import (
     create_subscription_invoice,
     calculate_campaign_metrics,
     confirm_payment,
 )
-
-
 def get_sidebar_counts(user):
     return {
         "clients_count": Client.objects.filter(owner=user).count(),

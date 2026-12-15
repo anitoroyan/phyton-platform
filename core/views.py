@@ -454,6 +454,7 @@ def campaigns_view(request):
 
 
 @login_required
+@subscription_required
 def campaign_create(request):
     form = CampaignForm(
         request.POST or None,

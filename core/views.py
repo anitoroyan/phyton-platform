@@ -933,12 +933,27 @@ def meta_oauth_callback(request):
 
 @login_required
 def tiktok_oauth_start(request):
+    if has_active_subscription(request.user):
+        limit = get_account_limit(request.user)
+    else:
+        plan = SubscriptionPlan.objects.filter(
+            code="START",
+            active=True
+        ).first()
+        limit = plan.account_limit if plan else 0
+
+    if SocialAccount.objects.filter(owner=request.user).count() >= limit:
+        messages.warning(
+            request,
+            f"Your social account limit ({limit}) has been reached. Please upgrade your plan or remove an existing account."
+        )
+        return redirect("social_accounts")
+
     if not settings.TIKTOK_CLIENT_KEY or not settings.TIKTOK_CLIENT_SECRET:
         messages.error(
             request,
             "TikTok credentials are not configured yet."
         )
-
         return redirect("social_accounts")
 
     state = secrets.token_urlsafe(24)
@@ -958,7 +973,6 @@ def tiktok_oauth_start(request):
     )
 
     return redirect(auth_url)
-
 
 @login_required
 def tiktok_oauth_callback(request):

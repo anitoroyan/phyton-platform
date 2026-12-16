@@ -1,4 +1,3 @@
-import logging
 from functools import wraps
 
 from django.contrib import messages
@@ -6,12 +5,8 @@ from django.contrib.auth.views import redirect_to_login
 from django.core.exceptions import PermissionDenied
 from django.shortcuts import redirect
 from django.utils import timezone
-from django.db import connection
 
 from .models import SubscriptionPlan, SocialAccount
-
-
-logger = logging.getLogger(__name__)
 
 
 def specialist_required(view_func):
@@ -106,35 +101,10 @@ def subscription_required(view_func):
             raise PermissionDenied("Account is inactive.")
 
         if not has_active_subscription(user):
-            profile = getattr(user, "profile", None)
-
-            plan_exists = SubscriptionPlan.objects.filter(
-                code=getattr(profile, "plan", None),
-                active=True
-            ).exists()
-
-            logger.warning(
-                "SUBSCRIPTION DEBUG: "
-                "database=%s user_id=%s "
-                "profile_exists=%s active=%s "
-                "start=%s end=%s plan=%s "
-                "today=%s plan_exists=%s",
-                connection.vendor,
-                user.id,
-                profile is not None,
-                getattr(profile, "subscription_active", None),
-                getattr(profile, "subscription_start", None),
-                getattr(profile, "subscription_end", None),
-                getattr(profile, "plan", None),
-                timezone.localdate(),
-                plan_exists,
-            )
-
             messages.warning(
                 request,
                 "An active subscription is required."
             )
-
             return redirect("packages")
 
         return view_func(request, *args, **kwargs)

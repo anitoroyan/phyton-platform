@@ -100,7 +100,25 @@ def subscription_required(view_func):
         if not user.is_active:
             raise PermissionDenied("Account is inactive.")
 
-        if not has_active_subscription(user):
+                if not has_active_subscription(user):
+            profile = getattr(user, "profile", None)
+
+            print(
+                "SUBSCRIPTION DEBUG:",
+                "user_id=", user.id,
+                "profile_exists=", profile is not None,
+                "active=", getattr(profile, "subscription_active", None),
+                "start=", getattr(profile, "subscription_start", None),
+                "end=", getattr(profile, "subscription_end", None),
+                "plan=", getattr(profile, "plan", None),
+                "today=", timezone.localdate(),
+                "plan_exists=", SubscriptionPlan.objects.filter(
+                    code=getattr(profile, "plan", None),
+                    active=True
+                ).exists(),
+                flush=True
+            )
+
             messages.warning(
                 request,
                 "An active subscription is required."

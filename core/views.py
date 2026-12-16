@@ -630,6 +630,21 @@ def save_connected_social_account(
 
 @login_required
 def meta_oauth_start(request):
+    if has_active_subscription(request.user):
+        limit = get_account_limit(request.user)
+    else:
+        plan = SubscriptionPlan.objects.filter(
+            code="START",
+            active=True
+        ).first()
+        limit = plan.account_limit if plan else 0
+
+    if SocialAccount.objects.filter(owner=request.user).count() >= limit:
+        messages.warning(
+            request,
+            f"Your social account limit ({limit}) has been reached. Please upgrade your plan or remove an existing account."
+        )
+        return redirect("social_accounts")
     if not settings.META_APP_ID or not settings.META_APP_SECRET:
         messages.error(
             request,

@@ -83,11 +83,75 @@ def data_deletion_view(request):
     return render(request, "core/data_deletion.html")
 
 
+
 def contact_view(request):
+    from django.core.mail import EmailMessage
+    from django.core.validators import validate_email
+    from django.core.exceptions import ValidationError
+    import logging
+
     if request.method == "POST":
-        messages.info(request, "Please contact us at phytonmarketingapp@gmail.com.")
+        first_name = request.POST.get("first_name", "").strip()
+        last_name = request.POST.get("last_name", "").strip()
+        email = request.POST.get("email", "").strip()
+        message = request.POST.get("message", "").strip()
+
+        if (
+            not all([first_name, last_name, email, message])
+            or len(first_name) > 100
+            or len(last_name) > 100
+            or len(email) > 254
+            or len(message) > 5000
+        ):
+            messages.error(request, "Please enter valid information.")
+            return redirect("contact")
+
+        try:
+            validate_email(email)
+        except ValidationError:
+            messages.error(request, "Invalid email address.")
+            return redirect("contact")
+
+        try:
+            sent = EmailMessage(
+                subject="PHYTON Marketing - New message",
+                body=(
+                    f"First name: {first_name}\n"
+                    f"Last name: {last_name}\n"
+                    f"Email: {email}\n\n"
+                    f"Message:\n{message}"
+                ),
+                from_email=settings.DEFAULT_FROM_EMAIL,
+                to=["phytonmarketingapp@gmail.com"],
+                reply_to=[email],
+            ).send(fail_silently=False)
+
+            if sent:
+                messages.success(
+                    request,
+                    "Your message has been sent successfully!"
+                )
+            else:
+                messages.error(
+                    request,
+                    "Unable to send message. Please try again."
+                )
+
+        except Exception:
+            logging.getLogger(__name__).exception(
+                "Contact email failed"
+            )
+            messages.error(
+                request,
+                "Unable to send message. Please try again."
+            )
+
         return redirect("contact")
+
     return render(request, "core/contact.html")
+
+
+
 
 
 def about_view(request):

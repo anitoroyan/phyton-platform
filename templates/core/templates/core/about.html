@@ -1,3 +1,4 @@
+
 {% extends "core/base.html" %}
 {% block title %}About Us — PHYTON{% endblock %}
 
@@ -175,10 +176,33 @@
         z-index: 3;
     }
 
-    .node-ig { top: 6px; left: 50%; transform: translateX(-50%); color: #f472b6; }
-    .node-fb { bottom: 6px; left: 50%; transform: translateX(-50%); color: #60a5fa; }
-    .node-tt { left: -6px; top: 50%; transform: translateY(-50%); color: #34d399; }
-    .node-an { right: -10px; top: 50%; transform: translateY(-50%); color: #c4b5fd; }
+    .node-ig {
+        top: 6px;
+        left: 50%;
+        transform: translateX(-50%);
+        color: #f472b6;
+    }
+
+    .node-fb {
+        bottom: 6px;
+        left: 50%;
+        transform: translateX(-50%);
+        color: #60a5fa;
+    }
+
+    .node-tt {
+        left: -6px;
+        top: 50%;
+        transform: translateY(-50%);
+        color: #34d399;
+    }
+
+    .node-an {
+        right: -10px;
+        top: 50%;
+        transform: translateY(-50%);
+        color: #c4b5fd;
+    }
 
     .compare-grid {
         display: grid;
@@ -210,8 +234,15 @@
         margin-bottom: 14px;
     }
 
-    .tag-old { background: rgba(244, 63, 94, 0.14); color: #fda4af; }
-    .tag-new { background: rgba(139, 92, 246, 0.22); color: #c4b5fd; }
+    .tag-old {
+        background: rgba(244, 63, 94, 0.14);
+        color: #fda4af;
+    }
+
+    .tag-new {
+        background: rgba(139, 92, 246, 0.22);
+        color: #c4b5fd;
+    }
 
     .compare-card h3 {
         font-size: 20px;
@@ -300,6 +331,19 @@
         color: #cbd5e1;
         line-height: 1.65;
         margin: 0;
+        overflow-wrap: anywhere;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        .pulse-dot,
+        .ring-outer,
+        .ring-inner {
+            animation: none;
+        }
+
+        .value-card {
+            transition: none;
+        }
     }
 
     @media (max-width: 900px) {
@@ -307,11 +351,70 @@
             grid-template-columns: 1fr;
             padding: 36px 24px;
         }
+
         .about-hero-left h1 {
             font-size: 34px;
         }
-        .compare-grid, .values-grid {
+
+        .compare-grid,
+        .values-grid {
             grid-template-columns: 1fr;
+        }
+    }
+
+    @media (max-width: 480px) {
+        .about-shell {
+            margin: 28px auto 48px;
+            padding: 0 16px;
+            gap: 20px;
+        }
+
+        .about-hero-box {
+            padding: 24px 18px;
+            gap: 24px;
+        }
+
+        .about-hero-left h1 {
+            font-size: 30px;
+        }
+
+        .about-stats-row {
+            gap: 8px;
+        }
+
+        .stat-item strong {
+            font-size: 22px;
+        }
+
+        .ecosystem-stage {
+            width: min(240px, 100%);
+            height: 240px;
+        }
+
+        .ring-outer {
+            width: 90%;
+            height: auto;
+            aspect-ratio: 1;
+        }
+
+        .ring-inner {
+            width: 63%;
+            height: auto;
+            aspect-ratio: 1;
+        }
+
+        .node-tt {
+            left: 0;
+        }
+
+        .node-an {
+            right: 0;
+        }
+
+        .compare-card,
+        .value-card,
+        .entity-banner {
+            padding: 22px 18px;
         }
     }
 </style>
@@ -322,126 +425,187 @@
 
     <section class="about-hero-box">
         <div class="about-hero-left">
+
             <div class="about-pill">
                 <span class="pulse-dot"></span>
                 ABOUT PHYTON PLATFORM
             </div>
 
-            <h1>One unified workspace for <span>smarter social growth.</span></h1>
+            <h1>
+                One unified workspace for
+                <span>smarter social growth.</span>
+            </h1>
 
             <p class="about-hero-text">
-                PHYTON is built for businesses, creators, and marketing teams who want to launch social media promotions, manage client accounts, and track campaign analytics without technical friction.
+                PHYTON MARKETING brings client management, campaign
+                organization, and social media account management into
+                a single workspace for businesses, creators, and
+                marketing agencies. Features and integrations depend
+                on your selected plan and available platform permissions.
             </p>
 
             <div class="about-stats-row">
                 <div class="stat-item">
-                    <strong><span class="count-up" data-target="3">0</span>+</strong>
-                    <span>Social Networks</span>
+                    <strong>1</strong>
+                    <span>Unified Workspace</span>
                 </div>
+
                 <div class="stat-item">
-                    <strong><span class="count-up" data-target="100">0</span>%</strong>
-                    <span>Automated Billing</span>
+                    <strong>3</strong>
+                    <span>Subscription Plans</span>
                 </div>
+
                 <div class="stat-item">
-                    <strong>24/7</strong>
-                    <span>Campaign Tracking</span>
+                    <strong>SMM</strong>
+                    <span>Agency &amp; Creator Focus</span>
                 </div>
             </div>
         </div>
 
-        <div class="ecosystem-stage">
+        <div class="ecosystem-stage" aria-hidden="true">
             <div class="ring-outer"></div>
             <div class="ring-inner"></div>
+
             <div class="core-hub">P</div>
-            <span class="orbit-node node-ig">Instagram</span>
-            <span class="orbit-node node-fb">Facebook</span>
-            <span class="orbit-node node-tt">TikTok</span>
-            <span class="orbit-node node-an">Analytics</span>
+
+            <span class="orbit-node node-ig">Clients</span>
+            <span class="orbit-node node-fb">Campaigns</span>
+            <span class="orbit-node node-tt">Social</span>
+            <span class="orbit-node node-an">Reports</span>
         </div>
     </section>
 
     <section class="compare-grid">
+
         <div class="compare-card">
             <span class="compare-tag tag-old">The Old Way</span>
-            <h3>Scattered tools & complex setups</h3>
+
+            <h3>Scattered tools &amp; workflows</h3>
+
             <ul class="compare-list">
-                <li>✕ Switching between multiple ad dashboards every day</li>
-                <li>✕ Confusing audience and budget configurations</li>
-                <li>✕ Manual spreadsheets for client reports & invoices</li>
-                <li>✕ Unclear overview of total advertising spend</li>
+                <li>✕ Switching between disconnected tools</li>
+                <li>✕ Managing campaign information in different places</li>
+                <li>✕ Keeping client records in separate spreadsheets</li>
+                <li>✕ Difficulty tracking project progress</li>
             </ul>
         </div>
 
         <div class="compare-card after-card">
             <span class="compare-tag tag-new">With PHYTON</span>
-            <h3>Centralized, fast & transparent</h3>
+
+            <h3>One organized workspace</h3>
+
             <ul class="compare-list">
-                <li>✓ Connect Instagram, Facebook & TikTok in one place</li>
-                <li>✓ Launch post promotions with clear fixed packages</li>
-                <li>✓ Instant digital invoices and downloadable PDF reports</li>
-                <li>✓ Real-time reach, clicks, and engagement metrics</li>
+                <li>✓ Organize client and social account information</li>
+                <li>✓ Plan campaigns and manage project details</li>
+                <li>✓ Choose a subscription plan suited to your workflow</li>
+                <li>✓ Review available reporting and analytics features</li>
             </ul>
         </div>
+
     </section>
 
     <section class="values-grid">
+
         <div class="value-card">
             <div class="value-icon">⚡</div>
+
             <h4>Simplicity First</h4>
+
             <p>
-                We turn complex advertising workflows into a clean, intuitive three-step process anyone on your team can master.
+                Our goal is to make everyday marketing workflows
+                clear and easy to navigate, so you can focus
+                on your clients and projects.
             </p>
         </div>
 
         <div class="value-card">
             <div class="value-icon">📈</div>
+
             <h4>Built to Scale</h4>
+
             <p>
-                Whether you manage a single brand on START or thirty client accounts on AGENCY, your workspace grows with you.
+                Explore START, PRO, and AGENCY to find a plan
+                that fits the size and needs of your marketing business.
             </p>
         </div>
 
         <div class="value-card">
             <div class="value-icon">🛡️</div>
-            <h4>Local Compliance & Trust</h4>
+
+            <h4>Transparency &amp; Trust</h4>
+
             <p>
-                Transparent pricing in AMD, official merchant registration in Armenia, and secure local & international card payments.
+                PHYTON provides published plan information,
+                accessible legal policies, and a direct point
+                of contact for questions about the platform.
             </p>
         </div>
+
     </section>
 
     <section class="entity-banner">
+
         <div>
-            <h3>Official Platform Operator</h3>
+            <h3>Platform Operator</h3>
+
             <p>
-                <strong>IE Mariam Sargsyan</strong> • TIN: <strong>48714579</strong><br>
-                5 Malatia St., Apt. 0032, Malatia-Sebastia, Yerevan, Armenia • <a href="mailto:phytonmarketingapp@gmail.com" style="color: #c4b5fd; text-decoration: none;">phytonmarketingapp@gmail.com</a>
+                <strong>Individual Entrepreneur Mariam Sargsyan</strong>
+                • TIN: <strong>48714579</strong>
+                <br>
+
+                5 Malatia St., Apt. 0032,
+                Malatia-Sebastia, Yerevan, Armenia
+
+                <br>
+
+                <a href="mailto:phytonmarketingapp@gmail.com"
+                   style="color: #c4b5fd; text-decoration: none;">
+                    phytonmarketingapp@gmail.com
+                </a>
+
+                <br>
+
+                <a href="tel:+37455218841"
+                   style="color: #c4b5fd; text-decoration: none;">
+                    +374 55 218 841
+                </a>
+            </p>
+
+            <p style="margin-top: 10px;">
+
+                <a href="/privacy-policy/" style="color: #c4b5fd;">
+                    Privacy Policy
+                </a>
+
+                ·
+
+                <a href="/terms-of-service/" style="color: #c4b5fd;">
+                    Terms of Service
+                </a>
+
+                ·
+
+                <a href="/data-deletion/" style="color: #c4b5fd;">
+                    Data Deletion
+                </a>
+
             </p>
         </div>
+
         <div style="display: flex; gap: 12px; flex-wrap: wrap;">
-            <a href="/#pricing" class="btn btn-outline">View Packages</a>
-            <a href="/contact/" class="btn btn-primary">Contact Us →</a>
+
+            <a href="/#pricing" class="btn btn-outline">
+                View Packages
+            </a>
+
+            <a href="/contact/" class="btn btn-primary">
+                Contact Us →
+            </a>
+
         </div>
+
     </section>
 
 </div>
-{% endblock %}
-
-{% block extra_js %}
-<script>
-    document.querySelectorAll('.count-up').forEach(el => {
-        const target = parseInt(el.getAttribute('data-target'), 10);
-        let current = 0;
-        const step = Math.max(1, Math.ceil(target / 35));
-        const timer = setInterval(() => {
-            current += step;
-            if (current >= target) {
-                el.textContent = target;
-                clearInterval(timer);
-            } else {
-                el.textContent = current;
-            }
-        }, 30);
-    });
-</script>
 {% endblock %}

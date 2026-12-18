@@ -18,6 +18,17 @@ class RegisterForm(UserCreationForm):
     first_name = forms.CharField(max_length=150, required=False)
     last_name = forms.CharField(max_length=150, required=False)
 
+    accept_terms = forms.BooleanField(
+        required=True,
+        label="Accept Terms of Service",
+        error_messages={
+            "required": (
+                "You must accept the Terms of Service "
+                "and acknowledge the Privacy Policy."
+            ),
+        },
+    )
+
     class Meta:
         model = User
         fields = [
@@ -27,6 +38,7 @@ class RegisterForm(UserCreationForm):
             "email",
             "password1",
             "password2",
+            "accept_terms",
         ]
 
     def clean_username(self):

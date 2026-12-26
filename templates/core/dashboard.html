@@ -102,8 +102,7 @@
         <div class="page-heading" style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 16px;">
             <div>
                 <span class="section-label">WORKSPACE</span>
-                <h1>Welcome back, {{ request.user.first_name|default:request.user.username }}</h1>
-                <p>Manage your social accounts, clients, and ad campaigns in one place.</p>
+            <h1>Welcome back, {{ request.user.username }}</h1>                <p>Manage your social accounts, clients, and ad campaigns in one place.</p>
             </div>
             <div style="display: flex; gap: 10px; flex-wrap: wrap;">
                 <a href="{% url 'promote_posts' %}" class="btn btn-primary">+ Promote Post</a>

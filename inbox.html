@@ -1,0 +1,26 @@
+{% extends "support/layout.html" %}
+{% block title %}Help & Support — PHYTON{% endblock %}
+{% block support_content %}
+<div class="support-head"><div><h1>Help &amp; Support</h1><p class="subtext">Send us a request and follow the conversation here.</p></div><a href="{% url 'dashboard' %}" class="btn btn-outline">← Dashboard</a></div>
+<div class="support-grid">
+<div class="support-card">
+<h2>Create a ticket</h2>
+<form method="post" enctype="multipart/form-data">
+{% csrf_token %}
+{{ form.non_field_errors }}
+{% for field in form %}<div class="field">{{ field.label_tag }}{{ field }}{{ field.errors }}{% if field.help_text %}<div class="helptext">{{ field.help_text }}</div>{% endif %}</div>{% endfor %}
+<button type="submit" class="btn btn-primary">Submit ticket</button>
+</form>
+</div>
+<div class="support-card">
+<h2>My tickets</h2>
+{% for ticket in page %}
+<a class="ticket-row" href="{% url 'support_detail' ticket.pk %}">
+<div><strong>#{{ ticket.pk }} · {{ ticket.subject }}</strong><span class="support-meta">{{ ticket.get_category_display }} · {{ ticket.updated_at|date:"M j, Y" }}</span></div>
+<span class="ticket-status {{ ticket.status }}">{{ ticket.get_status_display }}</span>
+</a>
+{% empty %}<p class="support-meta">You haven't created any tickets yet.</p>{% endfor %}
+{% include "support/pagination.html" %}
+</div>
+</div>
+{% endblock %}

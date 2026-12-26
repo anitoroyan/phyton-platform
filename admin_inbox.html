@@ -1,0 +1,18 @@
+{% extends "support/layout.html" %}
+{% block title %}Support Tickets — PHYTON{% endblock %}
+{% block support_content %}
+<div class="support-head"><div><h1>Support Tickets</h1><p class="subtext">Manage and reply to customer requests.</p></div><a href="{% url 'admin_dashboard' %}" class="btn btn-outline">← Admin Dashboard</a></div>
+<div class="support-card">
+<form method="get" style="display:flex;align-items:end;gap:12px;flex-wrap:wrap;margin-bottom:18px">
+<div><label for="status">Status</label><select id="status" name="status"><option value="">All statuses</option>{% for value,label in statuses %}<option value="{{ value }}" {% if status == value %}selected{% endif %}>{{ label }}</option>{% endfor %}</select></div>
+<button type="submit" class="btn btn-outline">Filter</button>
+</form>
+{% for ticket in page %}
+<a class="ticket-row" href="{% url 'support_admin_detail' ticket.pk %}">
+<div><strong>#{{ ticket.pk }} · {{ ticket.subject }}</strong><span class="support-meta">{{ ticket.owner.username }} · {{ ticket.get_category_display }} · {{ ticket.updated_at|date:"M j, Y H:i" }}</span></div>
+<span class="ticket-status {{ ticket.status }}">{{ ticket.get_status_display }}</span>
+</a>
+{% empty %}<p class="support-meta">No tickets match this filter.</p>{% endfor %}
+{% include "support/pagination.html" %}
+</div>
+{% endblock %}

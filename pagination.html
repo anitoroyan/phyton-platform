@@ -1,0 +1,7 @@
+{% if page.paginator.num_pages > 1 %}
+<nav class="support-pagination" aria-label="Ticket pages">
+{% if page.has_previous %}<a href="?page={{ page.previous_page_number }}&amp;status={{ status|default:''|urlencode }}">Previous</a>{% endif %}
+<span class="support-meta">Page {{ page.number }} of {{ page.paginator.num_pages }}</span>
+{% if page.has_next %}<a href="?page={{ page.next_page_number }}&amp;status={{ status|default:''|urlencode }}">Next</a>{% endif %}
+</nav>
+{% endif %}

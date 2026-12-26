@@ -1,0 +1,26 @@
+{% extends "support/layout.html" %}
+{% block title %}Ticket #{{ ticket.pk }} — PHYTON{% endblock %}
+{% block support_content %}
+<div class="support-head">
+<div><span class="support-meta">Ticket #{{ ticket.pk }} · {{ ticket.get_category_display }}</span><h1 style="overflow-wrap:anywhere">{{ ticket.subject }}</h1><span class="ticket-status {{ ticket.status }}">{{ ticket.get_status_display }}</span></div>
+<a href="{% if staff %}{% url 'support_admin' %}{% else %}{% url 'support' %}{% endif %}" class="btn btn-outline">← All tickets</a>
+</div>
+<div class="support-card">
+<h2>Conversation</h2>
+<div class="support-message"><strong>{% if staff %}{{ ticket.owner.username }} (Customer){% else %}You{% endif %}</strong><div class="support-meta">{{ ticket.created_at|date:"M j, Y H:i" }}</div><p class="ticket-copy">{{ ticket.description }}</p>
+{% if ticket.screenshot_type %}<p><a class="attachment" href="{% url 'support_attachment' ticket.pk %}">Download screenshot</a></p>{% endif %}
+</div>
+{% for reply in ticket.replies.all %}
+<div class="support-message {% if reply.is_support %}staff{% endif %}">
+<strong>{% if reply.is_support %}PHYTON Support{% elif staff %}Customer{% else %}You{% endif %}</strong>
+<div class="support-meta">{{ reply.created_at|date:"M j, Y H:i" }}</div><p class="ticket-copy">{{ reply.body }}</p></div>
+{% endfor %}
+{% if staff or ticket.status != "closed" %}
+<form method="post" style="margin-top:24px">
+{% csrf_token %}{{ form.non_field_errors }}
+{% for field in form %}<div class="field">{{ field.label_tag }}{{ field }}{{ field.errors }}</div>{% endfor %}
+<button class="btn btn-primary" type="submit">{% if staff %}Update ticket{% else %}Send reply{% endif %}</button>
+</form>
+{% else %}<p class="support-meta">This ticket is closed. Create a new ticket if you need more help.</p>{% endif %}
+</div>
+{% endblock %}

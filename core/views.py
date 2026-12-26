@@ -1683,3 +1683,11 @@ def promote_posts_view(request):
             "ig_account": ig_account,
         }
     )
+
+@login_required
+def demo_workspace(request):
+    return render(
+        request,
+        "core/demo_workspace.html",
+        get_sidebar_counts(request.user)
+    )

@@ -1,0 +1,55 @@
+{% extends "support/layout.html" %}
+{% block title %}Refund Chat — PHYTON{% endblock %}
+{% block support_content %}
+<div class="support-head">
+<div><h1>Refund Support</h1><p class="subtext">Automated assistant · Requests are reviewed by our support team.</p></div>
+<a class="btn btn-outline" href="{% url 'support' %}">← Support</a>
+</div>
+<div class="support-card" style="max-width:700px;margin:auto">
+<p class="support-meta">Do not enter card numbers, PINs, CVVs, passwords or banking credentials.</p>
+<div id="chat-history" aria-live="polite"></div>
+<form method="post" id="refund-chat">
+{% csrf_token %}{{ form.non_field_errors }}
+<div id="request-step" class="field">
+<div class="support-message staff"><strong>Automated assistant</strong><p>What would you like refunded? You can request a review of unused balance or undelivered advertising days.</p></div>
+{{ form.request_text.label_tag }}{{ form.request_text }}{{ form.request_text.errors }}
+<button type="button" id="chat-next" class="btn btn-primary" hidden>Send</button>
+</div>
+<div id="reason-step" class="field">
+<div class="support-message staff"><strong>Automated assistant</strong><p>Please tell us why you are requesting a refund or no longer wish to run the advertisement.</p></div>
+{{ form.reason.label_tag }}{{ form.reason }}{{ form.reason.errors }}
+<p class="support-meta">Submitting this request does not initiate a refund. The support team will review your request and confirm eligibility, amount and timeframe.</p>
+<button type="submit" class="btn btn-primary">Submit refund request</button>
+<button type="button" id="chat-back" class="btn btn-outline" hidden>Edit request</button>
+</div>
+</form>
+</div>
+<script>
+(() => {
+ const form = document.getElementById('refund-chat');
+ const first = document.getElementById('request-step');
+ const second = document.getElementById('reason-step');
+ const next = document.getElementById('chat-next');
+ const back = document.getElementById('chat-back');
+ const history = document.getElementById('chat-history');
+ const input = document.getElementById('id_request_text');
+ if (form.querySelector('.errorlist')) return;
+ second.hidden = true; next.hidden = false; back.hidden = false;
+ next.addEventListener('click', () => {
+  if (!input.reportValidity() || !input.value.trim()) {input.focus();return;}
+  const prompt = document.createElement('div'); prompt.className='support-message staff';
+  prompt.textContent = 'Automated assistant: What would you like refunded?';
+  const bubble = document.createElement('div'); bubble.className='support-message ticket-copy';
+  bubble.style.marginLeft='12%'; bubble.textContent=input.value;
+  history.replaceChildren(prompt, bubble);
+  first.hidden=true;second.hidden=false;document.getElementById('id_reason').focus();
+ });
+ back.addEventListener('click', () => {
+  history.replaceChildren();first.hidden=false;second.hidden=true;input.focus();
+ });
+ form.addEventListener('submit', (event) => {
+  if (second.hidden) {event.preventDefault();next.click();}
+ });
+})();
+</script>
+{% endblock %}

@@ -51,3 +51,10 @@ class StaffReplyForm(forms.Form):
     status = forms.ChoiceField(choices=Ticket.Status.choices)
     body = forms.CharField(label="Reply to customer (optional)", required=False, max_length=5000,
                            widget=forms.Textarea(attrs={"rows": 4}))
+
+
+class RefundChatForm(forms.Form):
+    request_text = forms.CharField(label="What would you like refunded?", max_length=1000,
+        widget=forms.Textarea(attrs={"rows": 3, "placeholder": "Unused balance or undelivered advertising days"}))
+    reason = forms.CharField(label="Why are you requesting a refund?", max_length=1000,
+        widget=forms.Textarea(attrs={"rows": 3, "placeholder": "Explain the reason for your request"}))

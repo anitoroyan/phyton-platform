@@ -29,3 +29,5 @@ The test settings are deliberately separate: the downloaded project's core/migra
 - Statuses: Open, In progress, Resolved, Closed. Customer replies reopen resolved tickets; closed tickets cannot receive customer replies.
 - Attachments require ownership or admin access.
 - English UI matching the current dashboard. No automatic email notifications or service-level time guarantees are included.
+
+- Guided refund chat at /support/refund/ collects the request and reason, creates a genuine billing support ticket and records an explicitly automated confirmation. It does not execute refunds, calculate refund amounts, collect card details or guarantee refund timing.

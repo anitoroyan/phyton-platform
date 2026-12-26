@@ -12,7 +12,7 @@
 </div>
 {% for reply in ticket.replies.all %}
 <div class="support-message {% if reply.is_support %}staff{% endif %}">
-<strong>{% if reply.is_support %}PHYTON Support{% elif staff %}Customer{% else %}You{% endif %}</strong>
+<strong>{% if reply.is_support %}{% if not reply.author_id %}PHYTON Support · Automated confirmation{% else %}PHYTON Support{% endif %}{% elif staff %}Customer{% else %}You{% endif %}</strong>
 <div class="support-meta">{{ reply.created_at|date:"M j, Y H:i" }}</div><p class="ticket-copy">{{ reply.body }}</p></div>
 {% endfor %}
 {% if staff or ticket.status != "closed" %}

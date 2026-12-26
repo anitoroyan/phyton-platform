@@ -9,7 +9,7 @@ from django.views.decorators.http import require_http_methods, require_GET
 
 from core.permissions import admin_required
 
-from .forms import TicketForm, ReplyForm, StaffReplyForm
+from .forms import TicketForm, ReplyForm, StaffReplyForm, RefundChatForm
 from .models import Ticket, Reply
 
 
@@ -113,3 +113,28 @@ def attachment(request, pk):
     response["Cache-Control"] = "private, no-store"
     response["X-Content-Type-Options"] = "nosniff"
     return response
+
+
+@login_required
+@require_http_methods(["GET", "POST"])
+def refund_chat(request):
+    if not request.user.is_active:
+        raise PermissionDenied
+    if is_admin(request.user):
+        return redirect("support_admin")
+    form = RefundChatForm(request.POST if request.method == "POST" else None)
+    if request.method == "POST" and form.is_valid():
+        with transaction.atomic():
+            ticket = Ticket.objects.create(
+                owner=request.user, category=Ticket.Category.BILLING,
+                subject="Refund request",
+                description="Refund requested: " + form.cleaned_data["request_text"] +
+                    "\n\nReason: " + form.cleaned_data["reason"],
+            )
+            Reply.objects.create(ticket=ticket, author=None, is_support=True,
+                body="Your refund request has been recorded for staff review. "
+                     "No refund has been initiated yet. If approved, the return will be "
+                     "processed via the original payment method where supported. "
+                     "The amount and timeframe will be confirmed after review.")
+        return redirect("support_detail", pk=ticket.pk)
+    return render(request, "support/refund_chat.html", {"form": form})

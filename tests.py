@@ -81,3 +81,17 @@ class SupportTests(TestCase):
         self.assertContains(response, "Connection problem")
         response = self.client.get(reverse("support_admin"), {"status": "closed"})
         self.assertNotContains(response, "Connection problem")
+
+    def test_refund_chat_creates_real_ticket(self):
+        self.client.force_login(self.user)
+        self.assertEqual(self.client.get(reverse("support_refund")).status_code, 200)
+        response = self.client.post(reverse("support_refund"), {
+            "request_text": "Unused balance and 3 undelivered days",
+            "reason": "No advertising campaigns planned",
+        })
+        ticket = Ticket.objects.get()
+        self.assertRedirects(response, reverse("support_detail", args=[ticket.pk]))
+        self.assertEqual(ticket.category, "billing")
+        self.assertEqual(ticket.owner, self.user)
+        self.assertIn("3 undelivered days", ticket.description)
+        self.assertIn("No refund has been initiated", ticket.replies.get().body)

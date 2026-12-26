@@ -1,0 +1,142 @@
+
+{% extends "core/base.html" %}
+{% block title %}Yerevan Line Company — PHYTON{% endblock %}
+
+{% block content %}
+<section class="page-container">
+
+    <div class="page-heading">
+        <span class="section-label">DEMO WORKSPACE</span>
+        <h1>Yerevan Line Company</h1>
+        <p>Simulated social accounts and advertising data</p>
+    </div>
+
+    <div class="stats-grid" style="margin-bottom:24px;">
+        <div class="stat-card">
+            <span>Balance (Demo)</span>
+            <strong>$80.00</strong>
+        </div>
+        <div class="stat-card">
+            <span>Campaign Budget</span>
+            <strong>$301.00</strong>
+        </div>
+        <div class="stat-card">
+            <span>Amount Spent</span>
+            <strong>$172.00</strong>
+        </div>
+        <div class="stat-card">
+            <span>Remaining Campaign Budget</span>
+            <strong>$129.00</strong>
+        </div>
+    </div>
+
+    <div class="content-card" style="margin-bottom:24px;">
+        <h2>Social Accounts — Demo</h2>
+
+        <div class="table-responsive">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Platform</th>
+                        <th>Account</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>Instagram</td>
+                        <td>@yerevan_line_company</td>
+                        <td style="color:#6ee7b7;">Demo connected</td>
+                    </tr>
+                    <tr>
+                        <td>Facebook</td>
+                        <td>Yerevan Line Company</td>
+                        <td style="color:#6ee7b7;">Demo connected</td>
+                    </tr>
+                    <tr>
+                        <td>TikTok</td>
+                        <td>@yerevan_line_company</td>
+                        <td style="color:#6ee7b7;">Demo connected</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <div class="content-card">
+        <span class="section-label">ADVERTISING CAMPAIGN</span>
+        <h2>New Year Sale</h2>
+        <p>Instagram Reel · Demo campaign</p>
+
+        <p>
+            Status:
+            <strong id="campaign-status"
+                    style="color:#fbbf24;">
+                Paused
+            </strong>
+        </p>
+
+        <div class="stats-grid">
+            <div class="stat-card">
+                <span>Daily Budget</span>
+                <strong>$43.00</strong>
+            </div>
+            <div class="stat-card">
+                <span>Total Duration</span>
+                <strong>7 days</strong>
+            </div>
+            <div class="stat-card">
+                <span>Days Delivered</span>
+                <strong>4 days</strong>
+            </div>
+            <div class="stat-card">
+                <span>Days Remaining</span>
+                <strong>3 days</strong>
+            </div>
+        </div>
+
+        <p style="margin-top:20px;">
+            Start date: December 11, 2026
+        </p>
+
+        <div style="height:10px;background:#27233a;
+                    border-radius:20px;overflow:hidden;">
+            <div style="width:57.14%;height:100%;
+                        background:#8b5cf6;"></div>
+        </div>
+
+        <p>Campaign progress: 4 / 7 days</p>
+
+        <button type="button"
+                class="btn btn-primary"
+                id="campaign-button"
+                onclick="toggleCampaign()">
+            Resume Demo Campaign
+        </button>
+
+        <p style="color:#a1a1aa;font-size:13px;margin-top:12px;">
+            Simulation only. No live accounts, advertising
+            transactions or real funds are connected.
+        </p>
+    </div>
+
+</section>
+
+<script>
+    let active = false;
+
+    function toggleCampaign() {
+        active = !active;
+
+        const status = document.getElementById("campaign-status");
+        const button = document.getElementById("campaign-button");
+
+        status.textContent = active ? "Active" : "Paused";
+        status.style.color = active ? "#6ee7b7" : "#fbbf24";
+
+        button.textContent = active
+            ? "Pause Demo Campaign"
+            : "Resume Demo Campaign";
+    }
+</script>
+{% endblock %}

@@ -1,3 +1,4 @@
+
 from django.contrib.auth import views as auth_views
 from django.urls import path
 
@@ -47,20 +48,27 @@ urlpatterns = [
         name="password_reset_complete",
     ),
 
+    # Dashboard
     path("dashboard/", views.dashboard, name="dashboard"),
 
+    # Demo Workspace
+    path("demo-workspace/", views.demo_workspace, name="demo_workspace"),
+
+    # Clients
     path("clients/", views.clients_view, name="clients"),
     path("clients/add/", views.client_create, name="client_create"),
     path("clients/<int:client_id>/", views.client_detail, name="client_detail"),
     path("clients/<int:client_id>/edit/", views.client_edit, name="client_edit"),
     path("clients/<int:client_id>/delete/", views.client_delete, name="client_delete"),
 
+    # Campaigns
     path("campaigns/", views.campaigns_view, name="campaigns"),
     path("campaigns/add/", views.campaign_create, name="campaign_create"),
     path("campaigns/<int:campaign_id>/", views.campaign_detail, name="campaign_detail"),
     path("campaigns/<int:campaign_id>/edit/", views.campaign_edit, name="campaign_edit"),
     path("campaigns/<int:campaign_id>/delete/", views.campaign_delete, name="campaign_delete"),
 
+    # Social Accounts
     path("social-accounts/", views.social_accounts_view, name="social_accounts"),
     path("social-accounts/meta/connect/", views.meta_oauth_start, name="meta_oauth_start"),
     path("social-accounts/instagram/connect/", views.instagram_oauth_start, name="instagram_oauth_start"),
@@ -70,14 +78,18 @@ urlpatterns = [
     path("social-accounts/add/", views.social_account_create, name="social_account_create"),
     path("social-accounts/<int:account_id>/delete/", views.social_account_delete, name="social_account_delete"),
 
+    # Packages
     path("packages/", views.packages_view, name="packages"),
     path("subscribe/<str:plan_code>/", views.subscribe_view, name="subscribe"),
 
+    # Billing
     path("billing/", views.billing_view, name="billing"),
     path("invoices/", views.invoices_view, name="invoices"),
     path("invoices/<int:invoice_id>/", views.invoice_detail, name="invoice_detail"),
     path("invoices/<int:invoice_id>/pdf/", views.invoice_pdf_view, name="invoice_pdf"),
     path("invoices/<int:invoice_id>/pay/", views.invoice_pay_view, name="invoice_pay"),
+
+    # Workspace
     path("promote-posts/", views.promote_posts_view, name="promote_posts"),
     path("analytics/", views.analytics_view, name="analytics"),
     path("calendar/", views.calendar_view, name="calendar"),
@@ -86,6 +98,7 @@ urlpatterns = [
     path("settings/", views.settings_view, name="settings"),
     path("settings/delete-account/", views.delete_my_account, name="delete_my_account"),
 
+    # Notifications
     path("notifications/", views.notifications_view, name="notifications"),
     path(
         "notifications/<int:notification_id>/read/",
@@ -93,6 +106,7 @@ urlpatterns = [
         name="notification_read"
     ),
 
+    # Platform Admin
     path("platform-admin/", views.admin_dashboard, name="admin_dashboard"),
     path("platform-admin/users/", views.admin_users, name="admin_users"),
     path(

@@ -107,6 +107,11 @@
             <div style="display: flex; gap: 10px; flex-wrap: wrap;">
                 <a href="{% url 'promote_posts' %}" class="btn btn-primary">+ Promote Post</a>
                 <a href="{% url 'campaign_create' %}" class="btn btn-outline">+ New Campaign</a>
+            {% if request.user.username == "anitoroyan" %}
+<a href="/demo-workspace/" class="btn btn-primary">
+    Yerevan Line Company (Demo)
+</a>
+{% endif %}
             </div>
         </div>
 

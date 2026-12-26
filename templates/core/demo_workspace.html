@@ -2,35 +2,129 @@
 {% extends "core/base.html" %}
 {% block title %}Yerevan Line Company — PHYTON{% endblock %}
 
+{% block extra_css %}
+<style>
+    .demo-heading {
+        margin-bottom: 30px;
+    }
+
+    .demo-heading h1 {
+        margin: 10px 0;
+        font-size: 34px;
+    }
+
+    .demo-notice {
+        color: #a1a1aa;
+        font-size: 13px;
+    }
+
+    .balance-card {
+        padding: 26px;
+        border-radius: 18px;
+        background: linear-gradient(135deg, #29194b, #171323);
+        border: 1px solid #6941a5;
+        margin-bottom: 24px;
+    }
+
+    .balance-card strong {
+        display: block;
+        font-size: 38px;
+        margin: 8px 0;
+        color: #ffffff;
+    }
+
+    .platform-icon {
+        width: 26px;
+        height: 26px;
+        vertical-align: middle;
+        margin-right: 10px;
+    }
+
+    .connection-status {
+        color: #6ee7b7;
+        background: rgba(16,185,129,.1);
+        padding: 6px 12px;
+        border-radius: 20px;
+        font-size: 12px;
+    }
+
+    .campaign-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 16px;
+        margin-bottom: 24px;
+    }
+
+    .campaign-status {
+        padding: 8px 16px;
+        border-radius: 20px;
+        background: rgba(251,191,36,.12);
+        color: #fbbf24;
+        font-weight: 600;
+    }
+
+    .campaign-preview {
+        display: flex;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 20px;
+        padding: 20px;
+        background: rgba(255,255,255,.03);
+        border: 1px solid rgba(255,255,255,.08);
+        border-radius: 14px;
+        margin-bottom: 24px;
+    }
+
+    .campaign-thumbnail {
+        width: 120px;
+        height: 155px;
+        border-radius: 12px;
+        object-fit: cover;
+        background: #29233d;
+    }
+
+    .campaign-progress {
+        height: 10px;
+        background: #27233a;
+        border-radius: 20px;
+        overflow: hidden;
+        margin: 15px 0;
+    }
+
+    .campaign-progress-fill {
+        width: 57.14%;
+        height: 100%;
+        background: linear-gradient(90deg, #7c3aed, #a78bfa);
+    }
+</style>
+{% endblock %}
+
 {% block content %}
 <section class="page-container">
 
-    <div class="page-heading">
+    <div class="demo-heading">
         <span class="section-label">DEMO WORKSPACE</span>
         <h1>Yerevan Line Company</h1>
-        <p>Simulated social accounts and advertising data</p>
+        <p>Social Media & Advertising Management</p>
+        <p class="demo-notice">
+            Demonstration workspace — simulated connections and financial data.
+        </p>
     </div>
 
-    <div class="stats-grid" style="margin-bottom:24px;">
-        <div class="stat-card">
-            <span>Balance (Demo)</span>
-            <strong>$80.00</strong>
-        </div>
-        <div class="stat-card">
-            <span>Campaign Budget</span>
-            <strong>$301.00</strong>
-        </div>
-        <div class="stat-card">
-            <span>Amount Spent</span>
-            <strong>$172.00</strong>
-        </div>
-        <div class="stat-card">
-            <span>Remaining Campaign Budget</span>
-            <strong>$129.00</strong>
-        </div>
+    <!-- ACCOUNT BALANCE -->
+
+    <div class="balance-card">
+        <span class="section-label">ACCOUNT BALANCE</span>
+        <strong>$80.00 USD</strong>
+        <p>Available advertising balance (Demo)</p>
     </div>
+
+    <!-- SOCIAL ACCOUNTS -->
 
     <div class="content-card" style="margin-bottom:24px;">
+
         <h2>Social Accounts — Demo</h2>
 
         <div class="table-responsive">
@@ -42,101 +136,264 @@
                         <th>Status</th>
                     </tr>
                 </thead>
+
                 <tbody>
+
                     <tr>
-                        <td>Instagram</td>
+                        <td>
+                            <img class="platform-icon"
+                                 src="https://cdn.simpleicons.org/instagram/E4405F"
+                                 alt="Instagram">
+                            Instagram
+                        </td>
+
                         <td>@yerevan_line_company</td>
-                        <td style="color:#6ee7b7;">Demo connected</td>
+
+                        <td>
+                            <span class="connection-status">
+                                ● Demo connected
+                            </span>
+                        </td>
                     </tr>
+
                     <tr>
-                        <td>Facebook</td>
+                        <td>
+                            <img class="platform-icon"
+                                 src="https://cdn.simpleicons.org/facebook/1877F2"
+                                 alt="Facebook">
+                            Facebook
+                        </td>
+
                         <td>Yerevan Line Company</td>
-                        <td style="color:#6ee7b7;">Demo connected</td>
+
+                        <td>
+                            <span class="connection-status">
+                                ● Demo connected
+                            </span>
+                        </td>
                     </tr>
+
                     <tr>
-                        <td>TikTok</td>
-                        <td>@yerevan_line_company</td>
-                        <td style="color:#6ee7b7;">Demo connected</td>
+                        <td>
+                            <img class="platform-icon"
+                                 src="https://cdn.simpleicons.org/tiktok/FFFFFF"
+                                 alt="TikTok">
+                            TikTok
+                        </td>
+
+                        <td>
+                            <strong>@yerevanlinecompany</strong>
+                            <br>
+                            <small style="color:#a1a1aa;">
+                                367 followers · 1,892 likes
+                            </small>
+                        </td>
+
+                        <td>
+                            <span class="connection-status">
+                                ● Demo connected
+                            </span>
+                        </td>
                     </tr>
+
                 </tbody>
             </table>
         </div>
     </div>
 
-    <div class="content-card">
-        <span class="section-label">ADVERTISING CAMPAIGN</span>
-        <h2>New Year Sale</h2>
-        <p>Instagram Reel · Demo campaign</p>
+    <!-- ADVERTISING CAMPAIGN -->
 
-        <p>
-            Status:
-            <strong id="campaign-status"
-                    style="color:#fbbf24;">
-                Paused
-            </strong>
-        </p>
+    <div class="content-card" style="margin-bottom:24px;">
 
-        <div class="stats-grid">
+        <div class="campaign-header">
+            <div>
+                <span class="section-label">ADVERTISING CAMPAIGN</span>
+                <h2>New Year Sale</h2>
+                <p>Yerevan Line Company · Demo</p>
+            </div>
+
+            <span id="campaign-status" class="campaign-status">
+                ● Paused
+            </span>
+        </div>
+
+        <!-- PROMOTED VIDEO -->
+
+        <div class="campaign-preview">
+
+            <img
+                src="/static/images/yerevan-line-promo.jpg"
+                class="campaign-thumbnail"
+                alt="New Year Sale video"
+                onerror="this.style.display='none';"
+            >
+
+            <div>
+                <span class="section-label">DEMO PROMOTED CONTENT</span>
+
+                <h3>New Year Sale — Holiday Pool</h3>
+
+                <p>@yerevanlinecompany</p>
+
+                <p>
+                    <img class="platform-icon"
+                         src="https://cdn.simpleicons.org/tiktok/FFFFFF"
+                         alt="TikTok">
+                    TikTok Video
+                </p>
+
+                <p>
+                    374 video views
+                    <small>(provided screenshot)</small>
+                </p>
+
+                <p>Campaign created: December 11, 2026</p>
+            </div>
+
+        </div>
+
+        <!-- CAMPAIGN FINANCES -->
+
+        <div class="stats-grid" style="margin-bottom:24px;">
+
+            <div class="stat-card">
+                <span>Total Campaign Budget</span>
+                <strong>$301.00</strong>
+            </div>
+
             <div class="stat-card">
                 <span>Daily Budget</span>
                 <strong>$43.00</strong>
             </div>
+
+            <div class="stat-card">
+                <span>Amount Spent</span>
+                <strong>$172.00</strong>
+            </div>
+
+            <div class="stat-card">
+                <span>Remaining Campaign Budget</span>
+                <strong style="color:#6ee7b7;">$129.00</strong>
+            </div>
+
+        </div>
+
+        <!-- CAMPAIGN DURATION -->
+
+        <div class="stats-grid">
+
             <div class="stat-card">
                 <span>Total Duration</span>
                 <strong>7 days</strong>
             </div>
+
             <div class="stat-card">
                 <span>Days Delivered</span>
                 <strong>4 days</strong>
             </div>
+
             <div class="stat-card">
                 <span>Days Remaining</span>
                 <strong>3 days</strong>
             </div>
+
+            <div class="stat-card">
+                <span>Start Date</span>
+                <strong style="font-size:20px;">11.12.2026</strong>
+            </div>
+
         </div>
 
-        <p style="margin-top:20px;">
-            Start date: December 11, 2026
-        </p>
+        <div style="margin-top:24px;">
 
-        <div style="height:10px;background:#27233a;
-                    border-radius:20px;overflow:hidden;">
-            <div style="width:57.14%;height:100%;
-                        background:#8b5cf6;"></div>
+            <div style="display:flex;justify-content:space-between;">
+                <span>Campaign Progress</span>
+                <strong>57.14%</strong>
+            </div>
+
+            <div class="campaign-progress">
+                <div class="campaign-progress-fill"></div>
+            </div>
+
+            <p>4 of 7 advertising days completed</p>
+
         </div>
 
-        <p>Campaign progress: 4 / 7 days</p>
+        <div style="margin-top:24px;">
 
-        <button type="button"
-                class="btn btn-primary"
-                id="campaign-button"
-                onclick="toggleCampaign()">
-            Resume Demo Campaign
-        </button>
+            <button type="button"
+                    class="btn btn-primary"
+                    id="campaign-button"
+                    onclick="toggleCampaign()">
+                ▶ Resume Demo Campaign
+            </button>
 
-        <p style="color:#a1a1aa;font-size:13px;margin-top:12px;">
-            Simulation only. No live accounts, advertising
-            transactions or real funds are connected.
+        </div>
+
+        <p class="demo-notice" style="margin-top:16px;">
+            Simulation only. No real advertising is launched,
+            no actual funds are held or charged, and no live
+            social accounts are connected.
         </p>
+
     </div>
 
 </section>
 
 <script>
+
+    const storageKey = "phyton_ylc_demo_campaign_status";
+
     let active = false;
 
-    function toggleCampaign() {
-        active = !active;
+    try {
+        active = localStorage.getItem(storageKey) === "active";
+    } catch (error) {
+        active = false;
+    }
+
+    function updateCampaignUI() {
 
         const status = document.getElementById("campaign-status");
         const button = document.getElementById("campaign-button");
 
-        status.textContent = active ? "Active" : "Paused";
-        status.style.color = active ? "#6ee7b7" : "#fbbf24";
+        if (active) {
 
-        button.textContent = active
-            ? "Pause Demo Campaign"
-            : "Resume Demo Campaign";
+            status.textContent = "● Active";
+            status.style.color = "#6ee7b7";
+            status.style.background = "rgba(16,185,129,.12)";
+
+            button.textContent = "Ⅱ Pause Demo Campaign";
+
+        } else {
+
+            status.textContent = "● Paused";
+            status.style.color = "#fbbf24";
+            status.style.background = "rgba(251,191,36,.12)";
+
+            button.textContent = "▶ Resume Demo Campaign";
+
+        }
     }
+
+    function toggleCampaign() {
+
+        active = !active;
+
+        try {
+            localStorage.setItem(
+                storageKey,
+                active ? "active" : "paused"
+            );
+        } catch (error) {
+            // Continue without browser storage.
+        }
+
+        updateCampaignUI();
+    }
+
+    updateCampaignUI();
+
 </script>
+
 {% endblock %}

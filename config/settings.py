@@ -56,7 +56,7 @@ INSTALLED_APPS = [
     "rest_framework",
     "anymail",
     "core.apps.CoreConfig",
-]
+    "support",]
 
 
 # MIDDLEWARE

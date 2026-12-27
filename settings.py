@@ -295,3 +295,4 @@ LOGGING = {
         },
     },
 }
+raise RuntimeError("Service temporarily unavailable")
